@@ -75,3 +75,12 @@ yolo_debug.log
 # dump
 dump_trash/dump_notes
 .vibe-wise
+# Durable local swarm journals (contain live operational state).
+/data/swarm.sqlite3*
+swarm-companion-state*.json*
+
+# Scratch and runtime output (not source).
+/tmp/
+/logs/apf/
+/dump_trash/
+/data/logging/*.jsonl
