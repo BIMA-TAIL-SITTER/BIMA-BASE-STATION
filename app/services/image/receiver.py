@@ -135,6 +135,7 @@ class UAVImageReceiver:
         self._running    = threading.Event()
         self.img_count   = 0
         self.total_bytes = 0
+        self._capture_enabled = False
 
     def attach(self, session_id: str, save_dir: Path) -> None:
         """
@@ -144,10 +145,18 @@ class UAVImageReceiver:
         """
         self._session_id = session_id
         self._save_dir   = save_dir
+        self._capture_enabled = False
 
     @property
     def current_session_id(self) -> str:
         return self._session_id
+
+    @property
+    def capture_enabled(self) -> bool:
+        return self._capture_enabled
+
+    def set_capture_enabled(self, enabled: bool) -> None:
+        self._capture_enabled = enabled
 
 
     def start(self) -> None:
@@ -210,6 +219,9 @@ class UAVImageReceiver:
                 last_cleanup = time.monotonic()
 
     def _save_and_notify(self, jpeg_bytes: bytes) -> None:
+        if not self._capture_enabled:
+            logger.debug("Capture disabled, ignoring frame for session %s", self._session_id)
+            return
         file_name = (
             f"{time.strftime('%Y%m%d_%H%M%S')}_"
             f"{int((time.time() % 1) * 1000):03d}_{self.img_count:05d}.jpg"

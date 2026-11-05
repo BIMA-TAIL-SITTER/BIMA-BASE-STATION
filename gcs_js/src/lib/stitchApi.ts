@@ -93,6 +93,16 @@ export async function attachImageSource(
   });
 }
 
+export async function toggleCapture(
+  uavId: number,
+  enable: boolean,
+): Promise<{ uav_id: number; capture_enabled: boolean }> {
+  return requestJson(
+    `/image-receiver/${encodeURIComponent(String(uavId))}/toggle-capture?enable=${enable}`,
+    { method: "POST" }
+  )
+}
+
 export async function toggleMonitoring(
   sessionId: string,
   enable: boolean,
@@ -154,6 +164,14 @@ export async function triggerStitch(
     method: "POST",
   });
 }
+
+export async function clearSession(
+  sessionId: string,
+): Promise<{ session_id: string; status: string; image_count: number; }> {
+  return requestJson(`/session/${encodeURIComponent(sessionId)}/clear`, {
+    method: "POST",
+  });
+};
 
 export function getResultImageUrl(
   sessionId: string,

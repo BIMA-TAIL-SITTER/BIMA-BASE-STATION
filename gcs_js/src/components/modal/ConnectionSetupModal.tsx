@@ -97,6 +97,7 @@ export default function ConnectionSetupModal() {
         tcpIp: (values[uavId].tcpIp || "").trim(),
         mavlinkPort: (values[uavId].mavlinkPort || "").trim(),
         jsonPort: (values[uavId].jsonPort || "").trim(),
+        imagePort: (values[uavId].imagePort || "").trim(),
         missionUdpPort: (values[uavId].missionUdpPort || "").trim(),
         raspiIp: (values[uavId].raspiIp || "").trim(),
       };

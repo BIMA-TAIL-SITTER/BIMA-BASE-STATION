@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import os
+import shutil
+
 from pathlib import Path
 import re
 import sys
@@ -106,6 +108,8 @@ class StitchingSession:
 
         self.image_count                    = self.count_images()
         self.is_stitching                   = False
+        self.stitch_pending_rerun           = False
+        self.combiner                       = None
         self.ws_clients: set[WebSocket]     = set()
         self.last_stitch_count              = 0
         self.observer: Observer | None      = None
@@ -114,8 +118,11 @@ class StitchingSession:
         # GPS correction param
         self.gps_filter = GPSDistanceFilter(threshold_m = 2.0)
         self.attitude_filter                = AttitudeThresholdFilter()
-        self.accepted_images: list[Path]    = []
+
+        # image admission tracking
+        self.accepted_images:   list[Path]  = []
         self.accepted_metadata: list[dict]  = []
+        self._admitted_paths:   set[Path]   = set()
 
     def count_images(self) -> int:
         return sum(
@@ -141,8 +148,27 @@ class StitchingSession:
         with self._state_lock:
             self.is_stitching = False
 
+    # clear the session's images and output folders, and reset state
+    def clear(self) -> None:
+        with self._state_lock:
+            if self.is_stitching:
+                raise RuntimeError("Cannot clear session while stitching is in progress")
+            shutil.rmtree(self.image_folder, ignore_errors=True)
+            shutil.rmtree(self.output_folder, ignore_errors=True)
+            self.image_folder.mkdir(parents=True, exist_ok=True)
+            self.output_folder.mkdir(parents=True, exist_ok=True)
+            self.combiner = None
+            self.image_count = 0
+            self.last_stitch_count = 0
+            self.accepted_images.clear()
+            self.accepted_metadata.clear()
+            self._admitted_paths.clear()
+            self.gps_filter = GPSDistanceFilter(threshold_m = self.gps_filter.threshold_m)
+            self.attitude_filter = AttitudeThresholdFilter(threshold_deg = self.attitude_filter.threshold_deg)
+
 
 sessions: Dict[str, StitchingSession] = {}
+stitch_semaphore = asyncio.Semaphore(max(1, os.cpu_count() - 2))
 observers: Dict[str, Observer] = {}
 stitch_tasks: set[asyncio.Task[None]] = set()
 service_loop: asyncio.AbstractEventLoop | None = None
@@ -156,26 +182,42 @@ def schedule_from_thread(coroutine: Coroutine[object, object, object]) -> None:
     asyncio.run_coroutine_threadsafe(coroutine, service_loop)
 
 def admit_file(session: StitchingSession, file_path: Path) -> tuple[bool, str]:
-    """ 
+    """
     Extract EXIF pose, run admission filters, and append to the
     session's stitch-eligible list on acceptance. The single choke point
     every ingestion route (upload, watchdog, capture-stream, image
     receiver) must call — do not reimplement this inline anywhere else.
     """
     meta = extract_flight_metadata(str(file_path))
+    with session._state_lock:
+        if file_path in session._admitted_paths:
+            return False, "already admitted (duplicate ingestion path)"
+        if meta["has_telemetry"]:
+            att_ok, worst_angle = session.attitude_filter.should_accept(meta["roll"], meta["pitch"])
+            if not att_ok:
+                return False, f"attitude {worst_angle:.1f}° exceeds threshold"
 
-    if meta["has_telemetry"]:
-        att_ok, worst_angle = session.attitude_filter.should_accept(meta["roll"], meta["pitch"])
-        if not att_ok:
-            return False, f"attitude {worst_angle:.1f}° exceeds threshold"
+            gps_ok, dist = session.gps_filter.should_accept(meta["latitude"], meta["longitude"])
+            if not gps_ok:
+                return False, f"too close, {dist:.1f}m from last accepted"
 
-        gps_ok, dist = session.gps_filter.should_accept(meta["latitude"], meta["longitude"])
-        if not gps_ok:
-            return False, f"too close, {dist:.1f}m from last accepted"
-
-    session.accepted_images.append(file_path)
-    session.accepted_metadata.append(meta)
+        session._admitted_paths.add(file_path)
+        session.accepted_images.append(file_path)
+        session.accepted_metadata.append(meta)
     return True, "accepted"
+
+def check_and_launch_stitch (session: StitchingSession) -> bool:
+    image_since_last_stitch = len(session.accepted_images) - session.last_stitch_count
+    if not (
+        session.config.auto_stitch_enabled
+        and image_since_last_stitch >=session.config.auto_stitch_threshold
+    ):
+        return False
+    if session.claim_stitch():
+        return True
+    session.stitch_pending_rerun = True
+    return False
+
 
 async def notify_clients(session: StitchingSession, payload: dict) -> None:
     disconnected: list[WebSocket] = []
@@ -207,12 +249,8 @@ async def record_new_images(
                 },
             )
 
-    images_since_last_stitch = len(session.accepted_images) - session.last_stitch_count
-    if (
-        session.config.auto_stitch_enabled
-        and images_since_last_stitch >= session.config.auto_stitch_threshold
-        and session.claim_stitch()
-    ):
+    # images_since_last_stitch = len(session.accepted_images) - session.last_stitch_count
+    if check_and_launch_stitch(session):
         launch_stitch(session.session_id, claimed=True)
 
 
@@ -278,12 +316,8 @@ class SessionFolderHandler(FileSystemEventHandler):
             )
         )
 
-        images_since_last_stitch = len(session.accepted_images) - session.last_stitch_count
-        if (
-            session.config.auto_stitch_enabled
-            and images_since_last_stitch >= session.config.auto_stitch_threshold
-            and session.claim_stitch()
-        ):
+        # images_since_last_stitch = len(session.accepted_images) - session.last_stitch_count
+        if check_and_launch_stitch(session):
             schedule_from_thread(run_stitching(session.session_id, claimed=True))
 
 
@@ -347,7 +381,7 @@ def require_session(session_id: str) -> StitchingSession:
         raise HTTPException(status_code=404, detail="Session not found")
     return session
 
-def ensure_uav_session(session_id: str, *, auto_stitch_threshold:int, auto_stitch_enabled:bool, 
+def ensure_uav_session(session_id: str, *, auto_stitch_threshold:int, auto_stitch_enabled:bool,
                        folder_monitoring_enabled:bool, output_name:str) -> StitchingSession:
     if session_id in sessions:
         return sessions[session_id]
@@ -382,43 +416,50 @@ async def handle_received_image(session_id: str, file_path: Path) -> None:
             "total_images": session.refresh_image_count(),
             "accepted_count": len(session.accepted_images)
         })
-    images_since_last_stitch = len(session.accepted_images) - session.last_stitch_count
-    if (
-        session.config.auto_stitch_enabled
-        and images_since_last_stitch >= session.config.auto_stitch_threshold
-        and session.claim_stitch()
-    ):
+    # images_since_last_stitch = len(session.accepted_images) - session.last_stitch_count
+    if check_and_launch_stitch(session):
         launch_stitch(session_id, claimed=True)
 
 def create_mosaic(session: StitchingSession) -> Path:
-    images_to_stitch = list(session.accepted_images)
-    metadata_to_stitch = list(session.accepted_metadata)
-    images: list[np.ndarray] = []
-    valid_metadata: list[dict] = []
-    for path, meta in zip(images_to_stitch, metadata_to_stitch):
-        img = cv2.imread(str(path))
-        if img is not None:
-            images.append(img)
-            valid_metadata.append(meta)
-    if len(images) < 2:
-        raise RuntimeError("Not enough valid images to stitch")
-    data_matrix = build_data_matrix(valid_metadata)
+    origin = session.accepted_metadata[0]["latitude"], session.accepted_metadata[0]["longitude"]
+    if session.combiner is None:
+        images_to_stitch = list(session.accepted_images)
+        metadata_to_stitch = list(session.accepted_metadata)
+        images: list[np.ndarray] = []
+        valid_metadata: list[dict] = []
+        for path, meta in zip(images_to_stitch, metadata_to_stitch):
+            img = cv2.imread(str(path))
+            if img is not None:
+                images.append(img)
+                valid_metadata.append(meta)
+        if len(images) < 2:
+            raise RuntimeError("Not enough valid images to stitch")
+        data_matrix = build_data_matrix(valid_metadata, origin=origin)
 
-    combiner = Combiner.Combiner(
-        images,
-        data_matrix,
-        str(session.output_folder),
-    )
-    result = combiner.create_mosaic()
-    if result is None:
-        raise RuntimeError("Stitching failed")
+        session.combiner = Combiner.Combiner(
+            images,
+            data_matrix,
+            str(session.output_folder),
+        )
+        session.combiner.create_mosaic()
+    else:
+        new_paths = session.accepted_images[len(session.combiner.image_list):]
+        new_metadata = session.accepted_metadata[len(session.combiner.image_list):]
+        new_images: list[np.ndarray] = []
+        for path in new_paths:
+            img = cv2.imread(str(path))
+            if img is None:
+                raise RuntimeError(f"Failed to read images: {path}")
+            new_images.append(img)
+        new_metadata_matrix = build_data_matrix(new_metadata, origin=origin)
+        session.combiner.add_images(new_images, new_metadata_matrix)
 
     output_path = session.output_folder / session.config.output_name
-    if not cv2.imwrite(str(output_path), result):
+    if not cv2.imwrite(str(output_path), session.combiner.result_image):
         raise RuntimeError("Unable to write stitched result")
     return output_path
 
-
+MAX_STITCH_ATTEMPTS = 5 # backoff retry attempts
 async def run_stitching(session_id: str, claimed: bool = False) -> None:
     session = sessions.get(session_id)
     if session is None or (not claimed and not session.claim_stitch()):
@@ -428,19 +469,31 @@ async def run_stitching(session_id: str, claimed: bool = False) -> None:
         session,
         {"type": "stitching_started", "image_count": session.image_count},
     )
-    start_time = time.monotonic()
+
     success = False
     error_message: str | None = None
+    elapsed_time = 0.0
 
     try:
-        await asyncio.to_thread(create_mosaic, session)
-        success = True
-    except Exception as error:
-        error_message = str(error)
-        print(f"[STITCH] Session {session_id} failed: {error}", flush=True)
+        for attempt in range(1, MAX_STITCH_ATTEMPTS + 1):
+            try:
+                async with stitch_semaphore:
+                    start_time = time.monotonic()
+                    await asyncio.to_thread(create_mosaic, session)
+                    elapsed_time = time.monotonic() - start_time
+                success = True
+                break
+            except Exception as error:
+                error_message = str(error)
+                print(f"[STITCH] Session {session_id} attempt {attempt}/{MAX_STITCH_ATTEMPTS} failed: {error}", flush=True)
+                if attempt < MAX_STITCH_ATTEMPTS:
+                    await asyncio.sleep(2 ** attempt)
     finally:
-        elapsed_time = time.monotonic() - start_time
         session.finish_stitch()
+        if session.stitch_pending_rerun:
+            session.stitch_pending_rerun = False
+            if check_and_launch_stitch(session):
+                launch_stitch(session_id, claimed=True)
 
     await notify_clients(
         session,
@@ -506,6 +559,7 @@ async def list_sessions():
             {
                 "session_id": session.session_id,
                 "image_count": session.refresh_image_count(),
+                "accepted_count": len(session.accepted_images),
                 "is_stitching": session.is_stitching,
                 "monitoring": session.config.folder_monitoring_enabled,
                 "auto_stitch": session.config.auto_stitch_enabled,
@@ -558,6 +612,26 @@ async def toggle_auto_stitch(session_id: str, enable: bool):
         "status": "Auto-stitch enabled" if enable else "Auto-stitch disabled",
         "threshold": session.config.auto_stitch_threshold,
     }
+
+@api_router.post("/session/{session_id}/clear")
+async def clear_session(session_id: str):
+    session = require_session(session_id)
+    try:
+        session.clear()
+    except RuntimeError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+
+    attached_uav_id = next(
+        (uav_id for uav_id, r in image_receivers_by_uav.items()
+         if r.current_session_id == session_id),
+         None
+    )
+    if attached_uav_id is not None:
+        receiver = image_receivers_by_uav[attached_uav_id]
+        receiver.img_count = 0
+        receiver.total_bytes = 0
+
+    return {"session_id": session_id, "status": "Session cleared", "image_count": session.image_count}
 
 
 @api_router.post("/session/{session_id}/upload")
@@ -659,7 +733,7 @@ async def capture_stream_frame(
     await record_new_images(
         session, [{"file": file_name, "accepted": accepted, "reason": reason}]
     )
-    
+
     return {
         "captured": 1,
         "file": file_name,
@@ -729,7 +803,7 @@ async def attach_image_source(uav_id: int, request: AttachImageSourceRequest):
     current_session = sessions.get(receiver.current_session_id)
     if current_session is not None and current_session.is_stitching:
         raise HTTPException(
-            status_code=409, 
+            status_code=409,
             detail=f"Cannot switch sessions while stitching is in progress for session {current_session.session_id}"
         )
     previous_session_id = receiver.current_session_id
@@ -738,6 +812,16 @@ async def attach_image_source(uav_id: int, request: AttachImageSourceRequest):
         "uav_id": uav_id,
         "previous_session_id": previous_session_id,
         "attached_session_id": request.session_id,
+    }
+@api_router.post("/image-receiver/{uav_id}/toggle-capture")
+async def toggle_capture(uav_id: int, enable: bool):
+    receiver = image_receivers_by_uav.get(uav_id)
+    if receiver is None:
+        raise HTTPException(status_code=404, detail=f"No image receiver for UAV {uav_id}")
+    receiver.set_capture_enabled(enable)
+    return {
+        "uav_id": uav_id,
+        "capture_enabled": enable,
     }
 
 @api_router.get("/session/{session_id}/status")
@@ -749,9 +833,11 @@ async def get_session_status(session_id: str):
          if r.current_session_id == session_id),
         None
     )
+    attached_receiver = image_receivers_by_uav.get(attached_uav_id) if attached_uav_id is not None else None
     return {
         "session_id": session_id,
         "image_count": session.image_count,
+        "accepted_count": len(session.accepted_images),
         "is_stitching": session.is_stitching,
         "auto_stitch_enabled": session.config.auto_stitch_enabled,
         "auto_stitch_threshold": session.config.auto_stitch_threshold,
@@ -759,6 +845,7 @@ async def get_session_status(session_id: str):
         "last_stitch_count": session.last_stitch_count,
         "images_since_last_stitch": len(session.accepted_images) - session.last_stitch_count,
         "attached_uav_id": attached_uav_id,
+        "capture_enabled": attached_receiver.capture_enabled if attached_receiver else None,
     }
 
 

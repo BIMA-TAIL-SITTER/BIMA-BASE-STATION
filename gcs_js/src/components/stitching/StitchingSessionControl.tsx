@@ -18,6 +18,8 @@ interface StitchingSessionControlProps {
   onCreate: (config: StitchConfig) => Promise<void>;
   onToggleMonitoring: (enable: boolean) => Promise<void>;
   onToggleAutoStitch: (enable: boolean) => Promise<void>;
+  onToggleCapture: (enable: boolean) => Promise<void>;
+  onClearSession: () => Promise<void>;
   onUpload: (files: File[]) => Promise<void>;
   streamSources: StitchStreamSource[];
   onCaptureStream: (source: StitchStreamSource) => Promise<void>;
@@ -38,6 +40,8 @@ export function StitchingSessionControl({
   onCreate,
   onToggleMonitoring,
   onToggleAutoStitch,
+  onToggleCapture,
+  onClearSession,
   onUpload,
   streamSources,
   onCaptureStream,
@@ -108,7 +112,9 @@ export function StitchingSessionControl({
 
       <div className="stitching-session-body">
         <div className="stitching-session-select-row">
+         <div className="stitching-active-session-group">
           <label className="operations-field">
+
             <span>Active session</span>
             <select
               value={selectedSessionId ?? ""}
@@ -123,7 +129,14 @@ export function StitchingSessionControl({
               ))}
             </select>
           </label>
-
+            <button
+              type="button" className="operations-button is-danger-outline"
+              onClick={() => void onClearSession()}
+              disabled={!selectedSessionId || status?.is_stitching || Boolean(pendingAction)}
+            >
+              {pendingAction === "clear" ? "Clearing" : "Clear Session"}
+          </button>
+        </div>
           <form className="stitching-create-form" onSubmit={handleCreate}>
             <label className="operations-field">
               <span>New session ID</span>
@@ -161,6 +174,10 @@ export function StitchingSessionControl({
           <div>
             <span>Images</span>
             <strong>{status?.image_count ?? 0}</strong>
+          </div>
+          <div>
+            <span>Accepted</span>
+            <strong>{status?.accepted_count ?? 0}</strong>
           </div>
           <div>
             <span>Since stitch</span>
@@ -218,7 +235,6 @@ export function StitchingSessionControl({
             </button>
           </div>
         </div>
-        
         <div className="stitching-image-attach-row">
             <label className="operations-field">
             <span>Image stream port</span>
@@ -257,6 +273,20 @@ export function StitchingSessionControl({
             >
               {pendingAction === "attach-source" ? "Attaching" : "Attach Source"}
             </button>
+          </div>
+          <div className="capture-gate-row">
+            <label className="stitching-toggle">
+              <input
+                type="checkbox"
+                checked={status?.capture_enabled ?? false}
+                onChange={(event) => void onToggleCapture(event.target.checked)}
+                disabled={!selectedSessionId || !status?.attached_uav_id || Boolean(pendingAction)}
+              />
+              <span>
+                <strong>Capture</strong>
+                <small>Enable image capture for the attached UAV.</small>
+              </span>
+            </label>
           </div>
         </div>
 

@@ -38216,3 +38216,1545 @@ ConnectionResetError: [WinError 10054] An existing connection was forcibly close
 2026-10-05 10:39:17 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
 2026-10-05 10:39:17 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
 2026-10-05 10:39:17 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-05 11:27:56 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-10-05 11:27:56 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-10-05 11:27:57 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-10-05 11:27:57 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-10-05 11:30:38 [INFO    ] app.main — Ground Station shutting down…
+2026-10-05 11:30:38 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-05 11:30:38 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session test
+2026-10-05 11:30:38 [INFO    ] app.main — Ground Station stopped.
+2026-10-05 14:03:50 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-05 14:03:50 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261005_140350.csv
+2026-10-05 14:03:50 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-05 14:03:50 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-05 14:03:50 [INFO    ] app.main —   Web  port : 8000
+2026-10-05 14:03:50 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-05 14:03:50 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-05 14:03:50 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-05 14:03:50 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-05 14:03:50 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-05 14:04:12 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-10-05 14:04:12 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-10-05 14:04:12 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-10-05 14:04:12 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-05 14:04:12 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-10-05 14:04:12 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-05 14:04:12 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-10-05 14:04:12 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-10-05 14:04:12 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-10-05 14:04:12 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-10-05 14:04:12 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-10-05 14:04:12 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-05 14:04:12 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-10-05 14:04:12 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-05 14:04:12 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-10-05 14:04:12 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-10-05 14:04:12 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-10-05 14:04:12 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-10-05 14:04:12 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-10-05 14:04:12 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — starting...
+2026-10-05 14:04:12 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.10:5761
+2026-10-05 14:04:12 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-10-05 14:04:12 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-10-05 14:04:12 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-10-05 14:04:12 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-10-05 14:04:12 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: [Errno 99] Cannot assign requested address
+2026-10-05 14:04:12 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-05 14:04:12 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.10:5761: [Errno 99] Cannot assign requested address
+2026-10-05 14:04:12 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-05 14:04:12 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-10-05 14:04:12 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-05 14:04:12 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: [Errno 99] Cannot assign requested address
+2026-10-05 14:04:12 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-05 14:04:14 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-10-05 14:04:14 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-10-05 14:04:14 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-10-05 14:04:14 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-05 14:04:14 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-10-05 14:04:15 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-05 14:04:15 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-10-05 14:04:15 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-10-05 14:04:15 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-05 14:04:15 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-10-05 14:04:15 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-05 14:04:40 [INFO    ] app.main — Ground Station shutting down…
+2026-10-05 14:04:40 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-05 14:04:40 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-05 14:04:40 [INFO    ] app.main — Ground Station stopped.
+2026-10-05 14:06:52 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-05 14:06:52 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261005_140652.csv
+2026-10-05 14:06:52 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-05 14:06:52 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-05 14:06:52 [INFO    ] app.main —   Web  port : 8000
+2026-10-05 14:06:52 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-05 14:06:52 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-05 14:06:52 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-05 14:06:52 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-05 14:06:52 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-05 14:07:29 [INFO    ] app.services.image.receiver — Frame #1 saved: 20261005_140729_919_00000.jpg (460.4 KB)
+2026-10-05 14:07:30 [INFO    ] app.services.image.receiver — Frame #2 saved: 20261005_140730_355_00001.jpg (445.6 KB)
+2026-10-05 14:07:30 [INFO    ] app.services.image.receiver — Frame #3 saved: 20261005_140730_763_00002.jpg (442.4 KB)
+2026-10-05 14:07:31 [INFO    ] app.services.image.receiver — Frame #4 saved: 20261005_140731_170_00003.jpg (439.0 KB)
+2026-10-05 14:07:31 [INFO    ] app.services.image.receiver — Frame #5 saved: 20261005_140731_577_00004.jpg (442.9 KB)
+2026-10-05 14:07:31 [INFO    ] app.services.image.receiver — Frame #6 saved: 20261005_140731_993_00005.jpg (447.5 KB)
+2026-10-05 14:07:32 [INFO    ] app.services.image.receiver — Frame #7 saved: 20261005_140732_404_00006.jpg (442.6 KB)
+2026-10-05 14:07:32 [INFO    ] app.services.image.receiver — Frame #8 saved: 20261005_140732_814_00007.jpg (435.6 KB)
+2026-10-05 14:07:33 [INFO    ] app.services.image.receiver — Frame #9 saved: 20261005_140733_222_00008.jpg (429.8 KB)
+2026-10-05 14:07:33 [INFO    ] app.services.image.receiver — Frame #10 saved: 20261005_140733_630_00009.jpg (424.2 KB)
+2026-10-05 14:07:34 [INFO    ] app.services.image.receiver — Frame #11 saved: 20261005_140734_034_00010.jpg (413.4 KB)
+2026-10-05 14:07:34 [INFO    ] app.services.image.receiver — Frame #12 saved: 20261005_140734_443_00011.jpg (421.9 KB)
+2026-10-05 14:07:34 [INFO    ] app.services.image.receiver — Frame #13 saved: 20261005_140734_853_00012.jpg (425.7 KB)
+2026-10-05 14:07:35 [INFO    ] app.services.image.receiver — Frame #14 saved: 20261005_140735_263_00013.jpg (421.5 KB)
+2026-10-05 14:07:35 [INFO    ] app.services.image.receiver — Frame #15 saved: 20261005_140735_671_00014.jpg (417.3 KB)
+2026-10-05 14:07:36 [INFO    ] app.services.image.receiver — Frame #16 saved: 20261005_140736_079_00015.jpg (413.9 KB)
+2026-10-05 14:07:36 [INFO    ] app.services.image.receiver — Frame #17 saved: 20261005_140736_485_00016.jpg (415.7 KB)
+2026-10-05 14:07:36 [INFO    ] app.services.image.receiver — Frame #18 saved: 20261005_140736_900_00017.jpg (411.3 KB)
+2026-10-05 14:07:37 [INFO    ] app.services.image.receiver — Frame #19 saved: 20261005_140737_345_00018.jpg (403.3 KB)
+2026-10-05 14:07:37 [INFO    ] app.services.image.receiver — Frame #20 saved: 20261005_140737_760_00019.jpg (411.6 KB)
+2026-10-05 14:08:46 [INFO    ] app.services.image.receiver — Frame #21 saved: 20261005_140846_397_00020.jpg (460.4 KB)
+2026-10-05 14:08:46 [INFO    ] app.services.image.receiver — Frame #22 saved: 20261005_140846_802_00021.jpg (445.6 KB)
+2026-10-05 14:08:47 [INFO    ] app.services.image.receiver — Frame #23 saved: 20261005_140847_208_00022.jpg (442.4 KB)
+2026-10-05 14:08:47 [INFO    ] app.services.image.receiver — Frame #24 saved: 20261005_140847_612_00023.jpg (439.0 KB)
+2026-10-05 14:08:48 [INFO    ] app.services.image.receiver — Frame #25 saved: 20261005_140848_015_00024.jpg (442.9 KB)
+2026-10-05 14:08:48 [INFO    ] app.services.image.receiver — Frame #26 saved: 20261005_140848_421_00025.jpg (447.5 KB)
+2026-10-05 14:08:48 [INFO    ] app.services.image.receiver — Frame #27 saved: 20261005_140848_824_00026.jpg (442.6 KB)
+2026-10-05 14:08:49 [INFO    ] app.services.image.receiver — Frame #28 saved: 20261005_140849_226_00027.jpg (435.6 KB)
+2026-10-05 14:08:49 [INFO    ] app.services.image.receiver — Frame #29 saved: 20261005_140849_629_00028.jpg (429.8 KB)
+2026-10-05 14:08:50 [INFO    ] app.services.image.receiver — Frame #30 saved: 20261005_140850_031_00029.jpg (424.2 KB)
+2026-10-05 14:08:50 [INFO    ] app.services.image.receiver — Frame #31 saved: 20261005_140850_433_00030.jpg (413.4 KB)
+2026-10-05 14:08:50 [INFO    ] app.services.image.receiver — Frame #32 saved: 20261005_140850_837_00031.jpg (421.9 KB)
+2026-10-05 14:08:51 [INFO    ] app.services.image.receiver — Frame #33 saved: 20261005_140851_243_00032.jpg (425.7 KB)
+2026-10-05 14:08:51 [INFO    ] app.services.image.receiver — Frame #34 saved: 20261005_140851_641_00033.jpg (421.5 KB)
+2026-10-05 14:08:52 [INFO    ] app.services.image.receiver — Frame #35 saved: 20261005_140852_045_00034.jpg (417.3 KB)
+2026-10-05 14:08:52 [INFO    ] app.services.image.receiver — Frame #36 saved: 20261005_140852_459_00035.jpg (413.9 KB)
+2026-10-05 14:08:52 [INFO    ] app.services.image.receiver — Frame #37 saved: 20261005_140852_849_00036.jpg (415.7 KB)
+2026-10-05 14:08:53 [INFO    ] app.services.image.receiver — Frame #38 saved: 20261005_140853_251_00037.jpg (411.3 KB)
+2026-10-05 14:08:53 [INFO    ] app.services.image.receiver — Frame #39 saved: 20261005_140853_652_00038.jpg (403.3 KB)
+2026-10-05 14:08:54 [INFO    ] app.services.image.receiver — Frame #40 saved: 20261005_140854_054_00039.jpg (411.6 KB)
+2026-10-05 14:08:54 [INFO    ] app.services.image.receiver — Frame #41 saved: 20261005_140854_457_00040.jpg (409.1 KB)
+2026-10-05 14:08:54 [INFO    ] app.services.image.receiver — Frame #42 saved: 20261005_140854_859_00041.jpg (408.7 KB)
+2026-10-05 14:08:55 [INFO    ] app.services.image.receiver — Frame #43 saved: 20261005_140855_265_00042.jpg (399.1 KB)
+2026-10-05 14:08:55 [INFO    ] app.services.image.receiver — Frame #44 saved: 20261005_140855_684_00043.jpg (403.3 KB)
+2026-10-05 14:08:56 [INFO    ] app.services.image.receiver — Frame #45 saved: 20261005_140856_070_00044.jpg (401.0 KB)
+2026-10-05 14:08:56 [INFO    ] app.services.image.receiver — Frame #46 saved: 20261005_140856_472_00045.jpg (395.6 KB)
+2026-10-05 14:08:56 [INFO    ] app.services.image.receiver — Frame #47 saved: 20261005_140856_874_00046.jpg (403.8 KB)
+2026-10-05 14:08:57 [INFO    ] app.services.image.receiver — Frame #48 saved: 20261005_140857_278_00047.jpg (406.3 KB)
+2026-10-05 14:08:57 [INFO    ] app.services.image.receiver — Frame #49 saved: 20261005_140857_683_00048.jpg (410.9 KB)
+2026-10-05 14:08:58 [INFO    ] app.services.image.receiver — Frame #50 saved: 20261005_140858_092_00049.jpg (425.5 KB)
+2026-10-05 14:12:35 [INFO    ] app.services.image.receiver — Frame #51 saved: 20261005_141235_064_00050.jpg (460.4 KB)
+2026-10-05 14:12:35 [INFO    ] app.services.image.receiver — Frame #52 saved: 20261005_141235_471_00051.jpg (445.6 KB)
+2026-10-05 14:12:35 [INFO    ] app.services.image.receiver — Frame #53 saved: 20261005_141235_877_00052.jpg (442.4 KB)
+2026-10-05 14:12:36 [INFO    ] app.services.image.receiver — Frame #54 saved: 20261005_141236_283_00053.jpg (439.0 KB)
+2026-10-05 14:12:36 [INFO    ] app.services.image.receiver — Frame #55 saved: 20261005_141236_688_00054.jpg (442.9 KB)
+2026-10-05 14:12:37 [INFO    ] app.services.image.receiver — Frame #56 saved: 20261005_141237_090_00055.jpg (447.5 KB)
+2026-10-05 14:12:37 [INFO    ] app.services.image.receiver — Frame #57 saved: 20261005_141237_496_00056.jpg (442.6 KB)
+2026-10-05 14:12:37 [INFO    ] app.services.image.receiver — Frame #58 saved: 20261005_141237_897_00057.jpg (435.6 KB)
+2026-10-05 14:12:38 [INFO    ] app.services.image.receiver — Frame #59 saved: 20261005_141238_303_00058.jpg (429.8 KB)
+2026-10-05 14:12:38 [INFO    ] app.services.image.receiver — Frame #60 saved: 20261005_141238_705_00059.jpg (424.2 KB)
+2026-10-05 14:12:39 [INFO    ] app.services.image.receiver — Frame #61 saved: 20261005_141239_107_00060.jpg (413.4 KB)
+2026-10-05 14:12:39 [INFO    ] app.services.image.receiver — Frame #62 saved: 20261005_141239_511_00061.jpg (421.9 KB)
+2026-10-05 14:12:39 [INFO    ] app.services.image.receiver — Frame #63 saved: 20261005_141239_913_00062.jpg (425.7 KB)
+2026-10-05 14:12:40 [INFO    ] app.services.image.receiver — Frame #64 saved: 20261005_141240_314_00063.jpg (421.5 KB)
+2026-10-05 14:12:40 [INFO    ] app.services.image.receiver — Frame #65 saved: 20261005_141240_719_00064.jpg (417.3 KB)
+2026-10-05 14:12:41 [INFO    ] app.services.image.receiver — Frame #66 saved: 20261005_141241_121_00065.jpg (413.9 KB)
+2026-10-05 14:12:41 [INFO    ] app.services.image.receiver — Frame #67 saved: 20261005_141241_522_00066.jpg (415.7 KB)
+2026-10-05 14:12:41 [INFO    ] app.services.image.receiver — Frame #68 saved: 20261005_141241_924_00067.jpg (411.3 KB)
+2026-10-05 14:12:42 [INFO    ] app.services.image.receiver — Frame #69 saved: 20261005_141242_325_00068.jpg (403.3 KB)
+2026-10-05 14:12:42 [INFO    ] app.services.image.receiver — Frame #70 saved: 20261005_141242_727_00069.jpg (411.6 KB)
+2026-10-05 14:12:43 [INFO    ] app.services.image.receiver — Frame #71 saved: 20261005_141243_128_00070.jpg (409.1 KB)
+2026-10-05 14:12:43 [INFO    ] app.services.image.receiver — Frame #72 saved: 20261005_141243_531_00071.jpg (408.7 KB)
+2026-10-05 14:12:43 [INFO    ] app.services.image.receiver — Frame #73 saved: 20261005_141243_949_00072.jpg (399.1 KB)
+2026-10-05 14:12:44 [INFO    ] app.services.image.receiver — Frame #74 saved: 20261005_141244_335_00073.jpg (403.3 KB)
+2026-10-05 14:12:44 [INFO    ] app.services.image.receiver — Frame #75 saved: 20261005_141244_738_00074.jpg (401.0 KB)
+2026-10-05 14:12:45 [INFO    ] app.services.image.receiver — Frame #76 saved: 20261005_141245_140_00075.jpg (395.6 KB)
+2026-10-05 14:12:45 [INFO    ] app.services.image.receiver — Frame #77 saved: 20261005_141245_544_00076.jpg (403.8 KB)
+2026-10-05 14:12:45 [INFO    ] app.services.image.receiver — Frame #78 saved: 20261005_141245_953_00077.jpg (406.3 KB)
+2026-10-05 14:12:46 [INFO    ] app.services.image.receiver — Frame #79 saved: 20261005_141246_349_00078.jpg (410.9 KB)
+2026-10-05 14:12:46 [INFO    ] app.services.image.receiver — Frame #80 saved: 20261005_141246_750_00079.jpg (425.5 KB)
+2026-10-05 14:25:02 [INFO    ] app.main — Ground Station shutting down…
+2026-10-05 14:25:02 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-05 14:25:03 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-05 14:25:03 [INFO    ] app.main — Ground Station stopped.
+2026-10-05 14:25:03 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-05 14:25:03 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261005_142503.csv
+2026-10-05 14:25:03 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-05 14:25:03 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-05 14:25:03 [INFO    ] app.main —   Web  port : 8000
+2026-10-05 14:25:03 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-05 14:25:03 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-05 14:25:03 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-05 14:25:03 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-05 14:25:03 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-05 14:26:37 [INFO    ] app.main — Ground Station shutting down…
+2026-10-05 14:26:37 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-05 14:26:38 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-05 14:26:38 [INFO    ] app.main — Ground Station stopped.
+2026-10-05 14:26:39 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-05 14:26:39 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261005_142639.csv
+2026-10-05 14:26:39 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-05 14:26:39 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-05 14:26:39 [INFO    ] app.main —   Web  port : 8000
+2026-10-05 14:26:39 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-05 14:26:39 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-05 14:26:39 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-05 14:26:39 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-05 14:26:39 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-05 14:34:07 [INFO    ] app.main — Ground Station shutting down…
+2026-10-05 14:34:07 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-05 14:34:08 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-05 14:34:08 [INFO    ] app.main — Ground Station stopped.
+2026-10-06 17:04:59 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-06 17:04:59 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261006_170459.csv
+2026-10-06 17:04:59 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-06 17:04:59 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-06 17:04:59 [INFO    ] app.main —   Web  port : 8000
+2026-10-06 17:04:59 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-06 17:04:59 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-06 17:04:59 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-06 17:04:59 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-06 17:04:59 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-06 17:05:13 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-10-06 17:05:13 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-10-06 17:05:13 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-10-06 17:05:13 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-06 17:05:13 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-10-06 17:05:13 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-06 17:05:13 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-10-06 17:05:13 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-10-06 17:05:13 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-10-06 17:05:13 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-10-06 17:05:13 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-10-06 17:05:13 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-06 17:05:13 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-10-06 17:05:13 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-06 17:05:13 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-10-06 17:05:13 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-10-06 17:05:13 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-10-06 17:05:13 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — starting...
+2026-10-06 17:05:13 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.10:5761
+2026-10-06 17:05:13 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-10-06 17:05:13 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-10-06 17:05:13 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-10-06 17:05:13 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-10-06 17:05:13 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-10-06 17:05:13 [INFO    ] app.services.mavlink.connection — Waiting for heartbeat from udp:192.168.1.11:5762...
+2026-10-06 17:05:13 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-10-06 17:05:13 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.10:5761: [Errno 99] Cannot assign requested address
+2026-10-06 17:05:13 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-06 17:05:13 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-10-06 17:05:13 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-06 17:05:13 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: [Errno 99] Cannot assign requested address
+2026-10-06 17:05:13 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-06 17:05:15 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: Heartbeat timeout
+2026-10-06 17:05:15 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: Heartbeat timeout
+2026-10-06 17:05:28 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-10-06 17:05:28 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-10-06 17:05:28 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-10-06 17:05:28 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-06 17:05:28 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-10-06 17:05:29 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-06 17:05:29 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-10-06 17:05:29 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-10-06 17:05:29 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-06 17:05:29 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-10-06 17:05:29 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-06 17:05:53 [INFO    ] app.services.image.receiver — Frame #1 saved: 20261006_170553_229_00000.jpg (460.4 KB)
+2026-10-06 17:05:53 [INFO    ] app.services.image.receiver — Frame #2 saved: 20261006_170553_636_00001.jpg (445.6 KB)
+2026-10-06 17:05:54 [INFO    ] app.services.image.receiver — Frame #3 saved: 20261006_170554_044_00002.jpg (442.4 KB)
+2026-10-06 17:05:54 [INFO    ] app.services.image.receiver — Frame #4 saved: 20261006_170554_450_00003.jpg (439.0 KB)
+2026-10-06 17:05:54 [INFO    ] app.services.image.receiver — Frame #5 saved: 20261006_170554_857_00004.jpg (442.9 KB)
+2026-10-06 17:05:55 [INFO    ] app.services.image.receiver — Frame #6 saved: 20261006_170555_260_00005.jpg (447.5 KB)
+2026-10-06 17:05:55 [INFO    ] app.services.image.receiver — Frame #7 saved: 20261006_170555_667_00006.jpg (442.6 KB)
+2026-10-06 17:05:56 [INFO    ] app.services.image.receiver — Frame #8 saved: 20261006_170556_073_00007.jpg (435.6 KB)
+2026-10-06 17:05:56 [INFO    ] app.services.image.receiver — Frame #9 saved: 20261006_170556_479_00008.jpg (429.8 KB)
+2026-10-06 17:05:56 [INFO    ] app.services.image.receiver — Frame #10 saved: 20261006_170556_885_00009.jpg (424.2 KB)
+2026-10-06 17:05:57 [INFO    ] app.services.image.receiver — Frame #11 saved: 20261006_170557_288_00010.jpg (413.4 KB)
+2026-10-06 17:05:57 [INFO    ] app.services.image.receiver — Frame #12 saved: 20261006_170557_695_00011.jpg (421.9 KB)
+2026-10-06 17:05:58 [INFO    ] app.services.image.receiver — Frame #13 saved: 20261006_170558_106_00012.jpg (425.7 KB)
+2026-10-06 17:05:58 [INFO    ] app.services.image.receiver — Frame #14 saved: 20261006_170558_517_00013.jpg (421.5 KB)
+2026-10-06 17:05:58 [INFO    ] app.services.image.receiver — Frame #15 saved: 20261006_170558_926_00014.jpg (417.3 KB)
+2026-10-06 17:05:59 [INFO    ] app.services.image.receiver — Frame #16 saved: 20261006_170559_328_00015.jpg (413.9 KB)
+2026-10-06 17:05:59 [INFO    ] app.services.image.receiver — Frame #17 saved: 20261006_170559_730_00016.jpg (415.7 KB)
+2026-10-06 17:06:00 [INFO    ] app.services.image.receiver — Frame #18 saved: 20261006_170600_138_00017.jpg (411.3 KB)
+2026-10-06 17:06:00 [INFO    ] app.services.image.receiver — Frame #19 saved: 20261006_170600_544_00018.jpg (403.3 KB)
+2026-10-06 17:06:00 [INFO    ] app.services.image.receiver — Frame #20 saved: 20261006_170600_951_00019.jpg (411.6 KB)
+2026-10-06 17:06:01 [INFO    ] app.services.image.receiver — Frame #21 saved: 20261006_170601_355_00020.jpg (409.1 KB)
+2026-10-06 17:06:01 [INFO    ] app.services.image.receiver — Frame #22 saved: 20261006_170601_758_00021.jpg (408.7 KB)
+2026-10-06 17:06:02 [INFO    ] app.services.image.receiver — Frame #23 saved: 20261006_170602_159_00022.jpg (399.1 KB)
+2026-10-06 17:06:02 [INFO    ] app.services.image.receiver — Frame #24 saved: 20261006_170602_566_00023.jpg (403.3 KB)
+2026-10-06 17:06:02 [INFO    ] app.services.image.receiver — Frame #25 saved: 20261006_170602_973_00024.jpg (401.0 KB)
+2026-10-06 17:06:03 [INFO    ] app.services.image.receiver — Frame #26 saved: 20261006_170603_401_00025.jpg (395.6 KB)
+2026-10-06 17:06:03 [INFO    ] app.services.image.receiver — Frame #27 saved: 20261006_170603_779_00026.jpg (403.8 KB)
+2026-10-06 17:06:04 [INFO    ] app.services.image.receiver — Frame #28 saved: 20261006_170604_181_00027.jpg (406.3 KB)
+2026-10-06 17:06:04 [INFO    ] app.services.image.receiver — Frame #29 saved: 20261006_170604_589_00028.jpg (410.9 KB)
+2026-10-06 17:06:04 [INFO    ] app.services.image.receiver — Frame #30 saved: 20261006_170604_998_00029.jpg (425.5 KB)
+2026-10-06 17:28:03 [INFO    ] app.main — Ground Station shutting down…
+2026-10-06 17:28:04 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-06 17:28:05 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-06 17:28:05 [INFO    ] app.main — Ground Station stopped.
+2026-10-12 15:37:46 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-12 15:37:46 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261012_153746.csv
+2026-10-12 15:37:46 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 15:37:46 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-12 15:37:46 [INFO    ] app.main —   Web  port : 8000
+2026-10-12 15:37:46 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-12 15:37:46 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 15:37:46 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-12 15:37:46 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-12 15:37:46 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-12 15:38:36 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-10-12 15:38:36 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-10-12 15:38:36 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-10-12 15:38:36 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-12 15:38:36 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-10-12 15:38:36 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-12 15:38:36 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-10-12 15:38:36 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-10-12 15:38:36 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-10-12 15:38:36 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-10-12 15:38:36 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-10-12 15:38:36 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-12 15:38:36 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-10-12 15:38:36 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-12 15:38:36 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-10-12 15:38:36 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-10-12 15:38:36 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-10-12 15:38:36 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — starting...
+2026-10-12 15:38:36 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.10:5761
+2026-10-12 15:38:36 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-10-12 15:38:36 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-10-12 15:38:36 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-10-12 15:38:36 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-10-12 15:38:36 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-10-12 15:38:36 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-10-12 15:38:36 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.10:5761: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:36 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:36 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:36 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:36 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:36 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:36 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:36 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:38 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-10-12 15:38:38 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-10-12 15:38:38 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-12 15:38:38 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-10-12 15:38:39 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-12 15:38:39 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-10-12 15:38:39 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-10-12 15:38:39 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-12 15:38:39 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-10-12 15:38:39 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-12 15:38:39 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-10-12 15:38:39 [WARNING ] app.services.mavlink.swarm_coordinator — Takeoff positions are identical (0.0m). Assuming SITL without offsets; bypassing interlock.
+2026-10-12 15:38:39 [WARNING ] app.services.mavlink.swarm_coordinator — Takeoff positions are identical (0.0m). Assuming SITL without offsets; bypassing interlock.
+2026-10-12 15:38:40 [WARNING ] app.services.mavlink.swarm_coordinator — Takeoff positions are identical (0.0m). Assuming SITL without offsets; bypassing interlock.
+2026-10-12 15:38:42 [WARNING ] app.services.mavlink.swarm_coordinator — Takeoff positions are identical (0.0m). Assuming SITL without offsets; bypassing interlock.
+2026-10-12 15:38:43 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-10-12 15:38:43 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-10-12 15:38:43 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-10-12 15:38:43 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-12 15:38:43 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-10-12 15:38:43 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-12 15:38:43 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-10-12 15:38:43 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-10-12 15:38:44 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-10-12 15:38:44 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-10-12 15:38:44 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-10-12 15:38:44 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-12 15:38:44 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-10-12 15:38:44 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-12 15:38:44 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-10-12 15:38:44 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-10-12 15:38:44 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-10-12 15:38:44 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — starting...
+2026-10-12 15:38:44 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.10:5761
+2026-10-12 15:38:44 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-10-12 15:38:44 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-10-12 15:38:44 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-10-12 15:38:44 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-10-12 15:38:44 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-10-12 15:38:44 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-10-12 15:38:44 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.10:5761: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:44 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:44 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:44 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:44 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:44 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:44 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:44 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-12 15:38:49 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-10-12 15:38:49 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-10-12 15:38:50 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-12 15:38:50 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-10-12 15:38:50 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-12 15:38:50 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-10-12 15:38:50 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-10-12 15:38:50 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-10-12 15:38:50 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-12 15:38:50 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-10-12 15:38:51 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-12 15:40:52 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-10-12 15:40:52 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-10-12 15:40:52 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-10-12 15:40:52 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-12 15:40:52 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-10-12 15:40:52 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-12 15:40:52 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-10-12 15:40:52 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-10-12 15:40:52 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-10-12 15:40:52 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-10-12 15:40:53 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-12 15:40:53 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-10-12 15:40:53 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-12 15:40:53 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — starting...
+2026-10-12 15:40:53 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.10:5761
+2026-10-12 15:40:53 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-10-12 15:40:53 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-10-12 15:40:53 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-10-12 15:40:53 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-10-12 15:40:53 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: [Errno 99] Cannot assign requested address
+2026-10-12 15:40:53 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-12 15:40:53 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: [Errno 99] Cannot assign requested address
+2026-10-12 15:40:53 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-12 15:40:53 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.10:5761: [Errno 99] Cannot assign requested address
+2026-10-12 15:40:53 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-12 15:40:53 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-10-12 15:40:53 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-10-12 15:40:53 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-10-12 15:40:53 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-12 15:40:53 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-10-12 15:40:53 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-12 15:40:53 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-10-12 15:40:53 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-10-12 15:40:53 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-10-12 15:40:53 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-10-12 15:40:53 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-10-12 15:40:53 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-10-12 15:40:53 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-12 15:40:53 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-10-12 15:40:53 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-10-12 15:40:53 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-10-12 15:40:53 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-12 15:40:53 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-10-12 15:40:53 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-12 15:40:53 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-10-12 15:40:53 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-10-12 15:41:00 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-10-12 15:41:00 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-10-12 15:41:00 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-10-12 15:41:00 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-12 15:41:00 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-10-12 15:41:01 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-12 15:41:01 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-10-12 15:41:01 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-10-12 15:41:01 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-12 15:41:01 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-10-12 15:41:02 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-12 15:41:02 [INFO    ] app.services.websocket.manager — Control client connected to slot 1 - total: 1
+2026-10-12 15:47:09 [INFO    ] app.main — Ground Station shutting down…
+2026-10-12 15:47:09 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-12 15:47:10 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-12 15:47:10 [INFO    ] app.main — Ground Station stopped.
+2026-10-12 15:47:11 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-12 15:47:11 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261012_154711.csv
+2026-10-12 15:47:11 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 15:47:11 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-12 15:47:11 [INFO    ] app.main —   Web  port : 8000
+2026-10-12 15:47:11 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-12 15:47:11 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 15:47:11 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-12 15:47:11 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-12 15:47:11 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-12 15:47:27 [INFO    ] app.main — Ground Station shutting down…
+2026-10-12 15:47:27 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-12 15:47:28 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-12 15:47:28 [INFO    ] app.main — Ground Station stopped.
+2026-10-12 15:47:29 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-12 15:47:29 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261012_154729.csv
+2026-10-12 15:47:29 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 15:47:29 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-12 15:47:29 [INFO    ] app.main —   Web  port : 8000
+2026-10-12 15:47:29 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-12 15:47:29 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 15:47:29 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-12 15:47:29 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-12 15:47:29 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-12 15:48:55 [INFO    ] app.main — Ground Station shutting down…
+2026-10-12 15:48:55 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-12 15:48:56 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-12 15:48:56 [INFO    ] app.main — Ground Station stopped.
+2026-10-12 15:48:56 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-12 15:48:56 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261012_154856.csv
+2026-10-12 15:48:57 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 15:48:57 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-12 15:48:57 [INFO    ] app.main —   Web  port : 8000
+2026-10-12 15:48:57 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-12 15:48:57 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 15:48:57 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-12 15:48:57 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-12 15:48:57 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-12 15:49:14 [INFO    ] app.main — Ground Station shutting down…
+2026-10-12 15:49:15 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-12 15:49:16 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-12 15:49:16 [INFO    ] app.main — Ground Station stopped.
+2026-10-12 15:49:16 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-12 15:49:16 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261012_154916.csv
+2026-10-12 15:49:16 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 15:49:16 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-12 15:49:16 [INFO    ] app.main —   Web  port : 8000
+2026-10-12 15:49:16 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-12 15:49:16 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 15:49:16 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-12 15:49:16 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-12 15:49:16 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-12 15:50:15 [INFO    ] app.main — Ground Station shutting down…
+2026-10-12 15:50:15 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-12 15:50:16 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-12 15:50:16 [INFO    ] app.main — Ground Station stopped.
+2026-10-12 15:50:17 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-12 15:50:17 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261012_155017.csv
+2026-10-12 15:50:17 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 15:50:17 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-12 15:50:17 [INFO    ] app.main —   Web  port : 8000
+2026-10-12 15:50:17 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-12 15:50:17 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 15:50:17 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-12 15:50:17 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-12 15:50:17 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-12 16:01:18 [INFO    ] app.main — Ground Station shutting down…
+2026-10-12 16:01:18 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-12 16:01:19 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-12 16:01:19 [INFO    ] app.main — Ground Station stopped.
+2026-10-12 16:01:20 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-12 16:01:20 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261012_160120.csv
+2026-10-12 16:01:20 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 16:01:20 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-12 16:01:20 [INFO    ] app.main —   Web  port : 8000
+2026-10-12 16:01:20 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-12 16:01:20 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 16:01:20 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-12 16:01:20 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-12 16:01:20 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-12 16:02:26 [INFO    ] app.main — Ground Station shutting down…
+2026-10-12 16:02:27 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-12 16:02:28 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-12 16:02:28 [INFO    ] app.main — Ground Station stopped.
+2026-10-12 16:02:29 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-12 16:02:29 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261012_160229.csv
+2026-10-12 16:02:29 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 16:02:29 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-12 16:02:29 [INFO    ] app.main —   Web  port : 8000
+2026-10-12 16:02:29 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-12 16:02:29 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 16:02:29 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-12 16:02:29 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-12 16:02:29 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-12 16:03:04 [INFO    ] app.main — Ground Station shutting down…
+2026-10-12 16:03:04 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-12 16:03:05 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-12 16:03:05 [INFO    ] app.main — Ground Station stopped.
+2026-10-12 16:03:05 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-12 16:03:05 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261012_160305.csv
+2026-10-12 16:03:05 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 16:03:05 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-12 16:03:05 [INFO    ] app.main —   Web  port : 8000
+2026-10-12 16:03:05 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-12 16:03:05 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-12 16:03:05 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-12 16:03:05 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-12 16:03:05 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-12 17:35:43 [INFO    ] app.services.data_logger — Logging session started: 18df46102efb
+2026-10-12 17:35:56 [INFO    ] app.services.data_logger — Logging session stopped: 18df46102efb (13 samples)
+2026-10-12 17:36:13 [INFO    ] app.services.data_logger — Deleted logging session: 18df46102efb
+2026-10-15 14:25:05 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-15 14:25:05 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261015_142505.csv
+2026-10-15 14:25:05 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-15 14:25:05 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-15 14:25:05 [INFO    ] app.main —   Web  port : 8000
+2026-10-15 14:25:05 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-15 14:25:05 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-15 14:25:05 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-15 14:25:05 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-15 14:25:05 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-15 14:25:20 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-10-15 14:25:20 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-10-15 14:25:20 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-10-15 14:25:20 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-15 14:25:20 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-10-15 14:25:20 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-15 14:25:20 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-10-15 14:25:20 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-10-15 14:25:20 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-10-15 14:25:20 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-10-15 14:25:20 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-10-15 14:25:20 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-15 14:25:20 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-10-15 14:25:20 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-15 14:25:20 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-10-15 14:25:20 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-10-15 14:25:20 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-10-15 14:25:20 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-10-15 14:25:20 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-10-15 14:25:20 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — starting...
+2026-10-15 14:25:20 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.10:5761
+2026-10-15 14:25:20 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-10-15 14:25:20 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-10-15 14:25:20 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-10-15 14:25:20 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-10-15 14:25:20 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: [Errno 99] Cannot assign requested address
+2026-10-15 14:25:20 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-15 14:25:20 [INFO    ] app.services.mavlink.connection — Waiting for heartbeat from udp:192.168.1.12:5763...
+2026-10-15 14:25:20 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.10:5761: [Errno 99] Cannot assign requested address
+2026-10-15 14:25:20 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-15 14:25:20 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-10-15 14:25:20 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-15 14:25:22 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: Heartbeat timeout
+2026-10-15 14:25:22 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: Heartbeat timeout
+2026-10-15 14:25:22 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-10-15 14:25:22 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-10-15 14:25:22 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-10-15 14:25:23 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-15 14:25:23 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-10-15 14:25:23 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-15 14:25:23 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-10-15 14:25:23 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-10-15 14:25:23 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-15 14:25:23 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-10-15 14:25:24 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-15 14:25:24 [INFO    ] app.services.websocket.manager — Control client connected to slot 1 - total: 1
+2026-10-15 14:25:24 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 1 - remaining: 0
+2026-10-15 14:25:57 [INFO    ] app.main — Ground Station shutting down…
+2026-10-15 14:25:58 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-15 14:25:58 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-15 14:25:58 [INFO    ] app.main — Ground Station stopped.
+2026-10-15 15:46:48 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-15 15:46:48 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261015_154648.csv
+2026-10-15 15:46:48 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-15 15:46:48 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-15 15:46:48 [INFO    ] app.main —   Web  port : 8000
+2026-10-15 15:46:48 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-15 15:46:48 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-15 15:46:48 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-15 15:46:48 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-15 15:46:48 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-15 15:47:02 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-10-15 15:47:02 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-10-15 15:47:02 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-10-15 15:47:02 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-15 15:47:02 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-10-15 15:47:02 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-15 15:47:02 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-10-15 15:47:02 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-10-15 15:47:02 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-10-15 15:47:02 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-10-15 15:47:02 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-10-15 15:47:02 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-15 15:47:02 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-10-15 15:47:02 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-15 15:47:02 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-10-15 15:47:02 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-10-15 15:47:02 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-10-15 15:47:03 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-10-15 15:47:03 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-10-15 15:47:03 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — starting...
+2026-10-15 15:47:03 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.10:5761
+2026-10-15 15:47:03 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-10-15 15:47:03 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-10-15 15:47:03 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-10-15 15:47:03 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-10-15 15:47:03 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: [Errno 99] Cannot assign requested address
+2026-10-15 15:47:03 [INFO    ] app.services.mavlink.connection — Waiting for heartbeat from udp:192.168.1.12:5763...
+2026-10-15 15:47:03 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-15 15:47:03 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.10:5761: [Errno 99] Cannot assign requested address
+2026-10-15 15:47:03 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-15 15:47:03 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-10-15 15:47:03 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-15 15:47:04 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-10-15 15:47:04 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-10-15 15:47:04 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-10-15 15:47:04 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-15 15:47:04 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-10-15 15:47:04 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-15 15:47:04 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-10-15 15:47:04 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-10-15 15:47:04 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-15 15:47:04 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-10-15 15:47:05 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-15 15:47:05 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: Heartbeat timeout
+2026-10-15 15:47:05 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: Heartbeat timeout
+2026-10-15 15:47:47 [INFO    ] app.main — Ground Station shutting down…
+2026-10-15 15:47:47 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-15 15:47:48 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-15 15:47:48 [INFO    ] app.main — Ground Station stopped.
+2026-10-15 15:51:40 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-15 15:51:40 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261015_155140.csv
+2026-10-15 15:51:40 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-15 15:51:40 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-15 15:51:40 [INFO    ] app.main —   Web  port : 8000
+2026-10-15 15:51:40 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-15 15:51:40 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-15 15:51:40 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-15 15:51:40 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-15 15:51:40 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-15 16:11:44 [INFO    ] app.main — Ground Station shutting down…
+2026-10-15 16:11:45 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-15 16:11:45 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-15 16:11:45 [INFO    ] app.main — Ground Station stopped.
+2026-10-15 16:11:50 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-15 16:11:50 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261015_161150.csv
+2026-10-15 16:11:50 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-15 16:11:50 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-15 16:11:50 [INFO    ] app.main —   Web  port : 8000
+2026-10-15 16:11:50 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-15 16:11:50 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-15 16:11:50 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-15 16:11:50 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-15 16:11:50 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-15 16:14:34 [INFO    ] app.main — Ground Station shutting down…
+2026-10-15 16:14:35 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-15 16:14:36 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-15 16:14:36 [INFO    ] app.main — Ground Station stopped.
+2026-10-15 16:15:44 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-15 16:15:44 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261015_161544.csv
+2026-10-15 16:15:44 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-15 16:15:44 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-15 16:15:44 [INFO    ] app.main —   Web  port : 8000
+2026-10-15 16:15:44 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-15 16:15:44 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-15 16:15:44 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-15 16:15:44 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-15 16:15:44 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-15 16:16:09 [INFO    ] app.services.websocket.manager — Control client connected to slot 1 - total: 1
+2026-10-15 16:16:11 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 1 - remaining: 0
+2026-10-19 15:44:45 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-19 15:44:45 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261019_154445.csv
+2026-10-19 15:44:45 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-19 15:44:45 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-19 15:44:45 [INFO    ] app.main —   Web  port : 8000
+2026-10-19 15:44:45 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-19 15:44:45 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-19 15:44:45 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-19 15:44:45 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-19 15:44:45 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-19 15:45:15 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-10-19 15:45:15 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-10-19 15:45:15 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-10-19 15:45:15 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-19 15:45:15 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-10-19 15:45:15 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-19 15:45:15 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-10-19 15:45:15 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-10-19 15:45:15 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-10-19 15:45:15 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-10-19 15:45:15 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-10-19 15:45:15 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-10-19 15:45:15 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-10-19 15:45:15 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-10-19 15:45:15 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-10-19 15:45:15 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-10-19 15:45:15 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-10-19 15:45:16 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — starting...
+2026-10-19 15:45:16 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.10:5761
+2026-10-19 15:45:16 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-10-19 15:45:16 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-10-19 15:45:16 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-10-19 15:45:16 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-10-19 15:45:16 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-10-19 15:45:16 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-10-19 15:45:16 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.10:5761: [Errno 99] Cannot assign requested address
+2026-10-19 15:45:16 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-19 15:45:16 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: [Errno 99] Cannot assign requested address
+2026-10-19 15:45:16 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-19 15:45:16 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: [Errno 99] Cannot assign requested address
+2026-10-19 15:45:16 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-19 15:45:16 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-10-19 15:45:16 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-10-19 15:45:17 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-10-19 15:45:17 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-10-19 15:45:17 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-10-19 15:45:17 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-19 15:45:17 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-10-19 15:45:18 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-19 15:45:18 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-10-19 15:45:18 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-10-19 15:45:18 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-10-19 15:45:18 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-10-19 15:45:19 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-10-19 15:51:58 [INFO    ] app.services.image.receiver — Frame #1 saved: 20261019_155158_587_00000.jpg (460.4 KB)
+2026-10-19 15:55:07 [INFO    ] app.main — Ground Station shutting down…
+2026-10-19 15:55:08 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-19 15:55:08 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-19 15:55:08 [INFO    ] app.main — Ground Station stopped.
+2026-10-19 15:55:09 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-19 15:55:09 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261019_155509.csv
+2026-10-19 15:55:09 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-19 15:55:09 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-19 15:55:09 [INFO    ] app.main —   Web  port : 8000
+2026-10-19 15:55:09 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-19 15:55:09 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-19 15:55:09 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-19 15:55:09 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-19 15:55:09 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-19 15:58:08 [INFO    ] app.services.image.receiver — Frame #1 saved: 20261019_155808_102_00000.jpg (460.4 KB)
+2026-10-19 15:58:08 [INFO    ] app.services.image.receiver — Frame #2 saved: 20261019_155808_508_00001.jpg (445.6 KB)
+2026-10-19 15:58:08 [INFO    ] app.services.image.receiver — Frame #3 saved: 20261019_155808_914_00002.jpg (442.4 KB)
+2026-10-19 15:58:09 [INFO    ] app.services.image.receiver — Frame #4 saved: 20261019_155809_318_00003.jpg (439.0 KB)
+2026-10-19 15:58:09 [INFO    ] app.services.image.receiver — Frame #5 saved: 20261019_155809_723_00004.jpg (442.9 KB)
+2026-10-19 15:58:10 [INFO    ] app.services.image.receiver — Frame #6 saved: 20261019_155810_128_00005.jpg (447.5 KB)
+2026-10-19 15:58:10 [INFO    ] app.services.image.receiver — Frame #7 saved: 20261019_155810_607_00006.jpg (442.6 KB)
+2026-10-19 15:58:11 [INFO    ] app.services.image.receiver — Frame #8 saved: 20261019_155811_013_00007.jpg (435.6 KB)
+2026-10-19 15:58:11 [INFO    ] app.services.image.receiver — Frame #9 saved: 20261019_155811_419_00008.jpg (429.8 KB)
+2026-10-19 15:58:11 [INFO    ] app.services.image.receiver — Frame #10 saved: 20261019_155811_826_00009.jpg (424.2 KB)
+2026-10-19 15:58:12 [INFO    ] app.services.image.receiver — Frame #11 saved: 20261019_155812_252_00010.jpg (413.4 KB)
+2026-10-19 15:58:12 [INFO    ] app.services.image.receiver — Frame #12 saved: 20261019_155812_680_00011.jpg (421.9 KB)
+2026-10-19 15:58:13 [INFO    ] app.services.image.receiver — Frame #13 saved: 20261019_155813_099_00012.jpg (425.7 KB)
+2026-10-19 15:58:13 [INFO    ] app.services.image.receiver — Frame #14 saved: 20261019_155813_504_00013.jpg (421.5 KB)
+2026-10-19 15:58:13 [INFO    ] app.services.image.receiver — Frame #15 saved: 20261019_155813_940_00014.jpg (417.3 KB)
+2026-10-19 15:58:14 [INFO    ] app.services.image.receiver — Frame #16 saved: 20261019_155814_342_00015.jpg (413.9 KB)
+2026-10-19 15:58:14 [INFO    ] app.services.image.receiver — Frame #17 saved: 20261019_155814_871_00016.jpg (415.7 KB)
+2026-10-19 16:05:38 [INFO    ] app.main — Ground Station shutting down…
+2026-10-19 16:05:38 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-19 16:05:39 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-19 16:05:39 [INFO    ] app.main — Ground Station stopped.
+2026-10-19 16:05:46 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-19 16:05:46 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261019_160546.csv
+2026-10-19 16:05:46 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-19 16:05:46 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-19 16:05:46 [INFO    ] app.main —   Web  port : 8000
+2026-10-19 16:05:46 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-19 16:05:46 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-19 16:05:46 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-19 16:05:46 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-19 16:05:46 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-19 16:06:34 [INFO    ] app.services.image.receiver — Frame #1 saved: 20261019_160634_589_00000.jpg (460.4 KB)
+2026-10-19 16:06:34 [INFO    ] app.services.image.receiver — Frame #2 saved: 20261019_160634_995_00001.jpg (445.6 KB)
+2026-10-19 16:06:35 [INFO    ] app.services.image.receiver — Frame #3 saved: 20261019_160635_398_00002.jpg (442.4 KB)
+2026-10-19 16:06:35 [INFO    ] app.services.image.receiver — Frame #4 saved: 20261019_160635_803_00003.jpg (439.0 KB)
+2026-10-19 16:06:36 [INFO    ] app.services.image.receiver — Frame #5 saved: 20261019_160636_209_00004.jpg (442.9 KB)
+2026-10-19 16:06:36 [INFO    ] app.services.image.receiver — Frame #6 saved: 20261019_160636_611_00005.jpg (447.5 KB)
+2026-10-19 16:06:37 [INFO    ] app.services.image.receiver — Frame #7 saved: 20261019_160637_017_00006.jpg (442.6 KB)
+2026-10-19 16:06:37 [INFO    ] app.services.image.receiver — Frame #8 saved: 20261019_160637_423_00007.jpg (435.6 KB)
+2026-10-19 16:06:37 [INFO    ] app.services.image.receiver — Frame #9 saved: 20261019_160637_828_00008.jpg (429.8 KB)
+2026-10-19 16:06:38 [INFO    ] app.services.image.receiver — Frame #10 saved: 20261019_160638_234_00009.jpg (424.2 KB)
+2026-10-19 16:06:38 [INFO    ] app.services.image.receiver — Frame #11 saved: 20261019_160638_639_00010.jpg (413.4 KB)
+2026-10-19 16:06:39 [INFO    ] app.services.image.receiver — Frame #12 saved: 20261019_160639_043_00011.jpg (421.9 KB)
+2026-10-19 16:06:39 [INFO    ] app.services.image.receiver — Frame #13 saved: 20261019_160639_447_00012.jpg (425.7 KB)
+2026-10-19 16:06:39 [INFO    ] app.services.image.receiver — Frame #14 saved: 20261019_160639_852_00013.jpg (421.5 KB)
+2026-10-19 16:06:40 [INFO    ] app.services.image.receiver — Frame #15 saved: 20261019_160640_257_00014.jpg (417.3 KB)
+2026-10-19 16:06:40 [INFO    ] app.services.image.receiver — Frame #16 saved: 20261019_160640_661_00015.jpg (413.9 KB)
+2026-10-19 16:06:41 [INFO    ] app.services.image.receiver — Frame #17 saved: 20261019_160641_066_00016.jpg (415.7 KB)
+2026-10-19 16:06:41 [INFO    ] app.services.image.receiver — Frame #18 saved: 20261019_160641_473_00017.jpg (411.3 KB)
+2026-10-19 16:06:41 [INFO    ] app.services.image.receiver — Frame #19 saved: 20261019_160641_875_00018.jpg (403.3 KB)
+2026-10-19 16:06:42 [INFO    ] app.services.image.receiver — Frame #20 saved: 20261019_160642_281_00019.jpg (411.6 KB)
+2026-10-19 16:06:42 [INFO    ] app.services.image.receiver — Frame #21 saved: 20261019_160642_688_00020.jpg (409.1 KB)
+2026-10-19 16:06:43 [INFO    ] app.services.image.receiver — Frame #22 saved: 20261019_160643_092_00021.jpg (408.7 KB)
+2026-10-19 16:06:43 [INFO    ] app.services.image.receiver — Frame #23 saved: 20261019_160643_498_00022.jpg (399.1 KB)
+2026-10-19 16:06:43 [INFO    ] app.services.image.receiver — Frame #24 saved: 20261019_160643_906_00023.jpg (403.3 KB)
+2026-10-19 16:06:44 [INFO    ] app.services.image.receiver — Frame #25 saved: 20261019_160644_312_00024.jpg (401.0 KB)
+2026-10-19 16:06:44 [INFO    ] app.services.image.receiver — Frame #26 saved: 20261019_160644_716_00025.jpg (395.6 KB)
+2026-10-19 16:06:45 [INFO    ] app.services.image.receiver — Frame #27 saved: 20261019_160645_120_00026.jpg (403.8 KB)
+2026-10-19 16:06:45 [INFO    ] app.services.image.receiver — Frame #28 saved: 20261019_160645_525_00027.jpg (406.3 KB)
+2026-10-19 16:06:45 [INFO    ] app.services.image.receiver — Frame #29 saved: 20261019_160645_927_00028.jpg (410.9 KB)
+2026-10-19 16:06:46 [INFO    ] app.services.image.receiver — Frame #30 saved: 20261019_160646_333_00029.jpg (425.5 KB)
+2026-10-19 16:06:54 [INFO    ] app.main — Ground Station shutting down…
+2026-10-19 16:06:54 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-19 16:06:55 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-19 16:06:55 [INFO    ] app.main — Ground Station stopped.
+2026-10-19 16:26:51 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-10-19 16:26:51 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261019_162651.csv
+2026-10-19 16:26:51 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-19 16:26:51 [INFO    ] app.main —   UAV Ground Station starting up
+2026-10-19 16:26:51 [INFO    ] app.main —   Web  port : 8000
+2026-10-19 16:26:51 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-10-19 16:26:51 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-10-19 16:26:51 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-10-19 16:26:51 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-10-19 16:26:51 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-10-19 16:27:12 [INFO    ] app.services.image.receiver — Frame #1 saved: 20261019_162712_025_00000.jpg (460.4 KB)
+2026-10-19 16:27:12 [INFO    ] app.services.image.receiver — Frame #2 saved: 20261019_162712_430_00001.jpg (445.6 KB)
+2026-10-19 16:27:12 [INFO    ] app.services.image.receiver — Frame #3 saved: 20261019_162712_833_00002.jpg (442.4 KB)
+2026-10-19 16:27:13 [INFO    ] app.services.image.receiver — Frame #4 saved: 20261019_162713_239_00003.jpg (439.0 KB)
+2026-10-19 16:27:13 [INFO    ] app.services.image.receiver — Frame #5 saved: 20261019_162713_645_00004.jpg (442.9 KB)
+2026-10-19 16:27:14 [INFO    ] app.services.image.receiver — Frame #6 saved: 20261019_162714_046_00005.jpg (447.5 KB)
+2026-10-19 16:27:14 [INFO    ] app.services.image.receiver — Frame #7 saved: 20261019_162714_451_00006.jpg (442.6 KB)
+2026-10-19 16:27:14 [INFO    ] app.services.image.receiver — Frame #8 saved: 20261019_162714_855_00007.jpg (435.6 KB)
+2026-10-19 16:27:15 [INFO    ] app.services.image.receiver — Frame #9 saved: 20261019_162715_260_00008.jpg (429.8 KB)
+2026-10-19 16:27:15 [INFO    ] app.services.image.receiver — Frame #10 saved: 20261019_162715_666_00009.jpg (424.2 KB)
+2026-10-19 16:27:16 [INFO    ] app.services.image.receiver — Frame #11 saved: 20261019_162716_070_00010.jpg (413.4 KB)
+2026-10-19 16:27:16 [INFO    ] app.services.image.receiver — Frame #12 saved: 20261019_162716_475_00011.jpg (421.9 KB)
+2026-10-19 16:27:16 [INFO    ] app.services.image.receiver — Frame #13 saved: 20261019_162716_880_00012.jpg (425.7 KB)
+2026-10-19 16:27:17 [INFO    ] app.services.image.receiver — Frame #14 saved: 20261019_162717_285_00013.jpg (421.5 KB)
+2026-10-19 16:27:17 [INFO    ] app.services.image.receiver — Frame #15 saved: 20261019_162717_689_00014.jpg (417.3 KB)
+2026-10-19 16:27:18 [INFO    ] app.services.image.receiver — Frame #16 saved: 20261019_162718_091_00015.jpg (413.9 KB)
+2026-10-19 16:27:18 [INFO    ] app.services.image.receiver — Frame #17 saved: 20261019_162718_495_00016.jpg (415.7 KB)
+2026-10-19 16:27:18 [INFO    ] app.services.image.receiver — Frame #18 saved: 20261019_162718_900_00017.jpg (411.3 KB)
+2026-10-19 16:27:19 [INFO    ] app.services.image.receiver — Frame #19 saved: 20261019_162719_304_00018.jpg (403.3 KB)
+2026-10-19 16:27:19 [INFO    ] app.services.image.receiver — Frame #20 saved: 20261019_162719_709_00019.jpg (411.6 KB)
+2026-10-19 16:27:20 [INFO    ] app.services.image.receiver — Frame #21 saved: 20261019_162720_111_00020.jpg (409.1 KB)
+2026-10-19 16:27:20 [INFO    ] app.services.image.receiver — Frame #22 saved: 20261019_162720_518_00021.jpg (408.7 KB)
+2026-10-19 16:27:20 [INFO    ] app.services.image.receiver — Frame #23 saved: 20261019_162720_924_00022.jpg (399.1 KB)
+2026-10-19 16:27:21 [INFO    ] app.services.image.receiver — Frame #24 saved: 20261019_162721_328_00023.jpg (403.3 KB)
+2026-10-19 16:27:21 [INFO    ] app.services.image.receiver — Frame #25 saved: 20261019_162721_733_00024.jpg (401.0 KB)
+2026-10-19 16:27:22 [INFO    ] app.services.image.receiver — Frame #26 saved: 20261019_162722_137_00025.jpg (395.6 KB)
+2026-10-19 16:27:22 [INFO    ] app.services.image.receiver — Frame #27 saved: 20261019_162722_540_00026.jpg (403.8 KB)
+2026-10-19 16:27:22 [INFO    ] app.services.image.receiver — Frame #28 saved: 20261019_162722_945_00027.jpg (406.3 KB)
+2026-10-19 16:27:23 [INFO    ] app.services.image.receiver — Frame #29 saved: 20261019_162723_350_00028.jpg (410.9 KB)
+2026-10-19 16:27:23 [INFO    ] app.services.image.receiver — Frame #30 saved: 20261019_162723_756_00029.jpg (425.5 KB)
+2026-10-19 16:32:23 [INFO    ] app.main — Ground Station shutting down…
+2026-10-19 16:32:24 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-10-19 16:32:25 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-10-19 16:32:25 [INFO    ] app.main — Ground Station stopped.
+2026-11-05 19:19:59 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-11-05 19:19:59 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261105_191959.csv
+2026-11-05 19:19:59 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 19:19:59 [INFO    ] app.main —   UAV Ground Station starting up
+2026-11-05 19:19:59 [INFO    ] app.main —   Web  port : 8000
+2026-11-05 19:19:59 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-11-05 19:19:59 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 19:19:59 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-11-05 19:19:59 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-11-05 19:19:59 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-11-05 19:20:14 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-11-05 19:20:14 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-11-05 19:20:14 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-11-05 19:20:14 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 19:20:14 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-11-05 19:20:14 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 19:20:14 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-11-05 19:20:14 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-11-05 19:20:14 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-11-05 19:20:14 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-11-05 19:20:14 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-11-05 19:20:14 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 19:20:14 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-11-05 19:20:14 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 19:20:14 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-11-05 19:20:14 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-11-05 19:20:14 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-11-05 19:20:14 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — starting...
+2026-11-05 19:20:14 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.10:5761
+2026-11-05 19:20:14 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-11-05 19:20:14 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-11-05 19:20:14 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-11-05 19:20:14 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-11-05 19:20:14 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-11-05 19:20:14 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-11-05 19:20:14 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.10:5761: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:14 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:14 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:14 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:14 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:14 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:14 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:14 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:23 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 2
+2026-11-05 19:20:23 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 2
+2026-11-05 19:20:23 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 2
+2026-11-05 19:20:24 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — starting...
+2026-11-05 19:20:24 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.10:5761
+2026-11-05 19:20:24 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-11-05 19:20:24 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-11-05 19:20:24 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-11-05 19:20:24 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-11-05 19:20:24 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-11-05 19:20:24 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-11-05 19:20:24 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.10:5761: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:24 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:24 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:24 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:24 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:24 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:24 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:24 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:25 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 1
+2026-11-05 19:20:25 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 1
+2026-11-05 19:20:25 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 1
+2026-11-05 19:20:34 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — starting...
+2026-11-05 19:20:34 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.10:5761
+2026-11-05 19:20:34 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-11-05 19:20:34 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-11-05 19:20:34 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-11-05 19:20:34 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-11-05 19:20:34 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-11-05 19:20:34 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-11-05 19:20:34 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.10:5761: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:34 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:34 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:34 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:34 [INFO    ] app.routers.control — Mission config updated: slot=3 ip=192.168.1.12 port=14560
+2026-11-05 19:20:34 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:34 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:34 [INFO    ] app.routers.control — Mission config updated: slot=4 ip=192.168.1.13 port=14561
+2026-11-05 19:20:34 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-11-05 19:20:34 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:21:50 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-11-05 19:21:50 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-11-05 19:21:50 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 19:21:50 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-11-05 19:21:50 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 19:21:50 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-11-05 19:21:50 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-11-05 19:21:51 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 19:21:51 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-11-05 19:21:51 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 19:21:51 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-11-05 19:21:51 [INFO    ] app.main — Ground Station shutting down…
+2026-11-05 19:21:51 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session test
+2026-11-05 19:21:52 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-11-05 19:21:52 [INFO    ] app.main — Ground Station stopped.
+2026-11-05 19:22:05 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-11-05 19:22:05 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261105_192205.csv
+2026-11-05 19:22:05 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 19:22:05 [INFO    ] app.main —   UAV Ground Station starting up
+2026-11-05 19:22:05 [INFO    ] app.main —   Web  port : 8000
+2026-11-05 19:22:05 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-11-05 19:22:05 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 19:22:05 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-11-05 19:22:05 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-11-05 19:22:05 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-11-05 19:22:08 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-11-05 19:22:08 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-11-05 19:22:08 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-11-05 19:22:08 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 19:22:08 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-11-05 19:22:08 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 19:22:08 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-11-05 19:22:08 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-11-05 19:22:08 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-11-05 19:22:08 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-11-05 19:22:08 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-11-05 19:22:08 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-11-05 19:22:08 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 19:22:08 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-11-05 19:22:08 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 19:22:08 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-11-05 19:22:08 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-11-05 19:22:10 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-11-05 19:22:10 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-11-05 19:22:10 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 19:22:10 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-11-05 19:22:11 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 19:22:11 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-11-05 19:22:11 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-11-05 19:22:11 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-11-05 19:22:11 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 19:22:11 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-11-05 19:22:12 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 19:22:12 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-11-05 19:22:12 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-11-05 19:22:12 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-11-05 19:22:12 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 19:22:12 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-11-05 19:22:12 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 19:22:12 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-11-05 19:22:12 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-11-05 19:22:12 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-11-05 19:22:12 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-11-05 19:22:12 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-11-05 19:22:12 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 19:22:12 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-11-05 19:22:12 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 19:22:12 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-11-05 19:22:12 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-11-05 19:22:12 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-11-05 19:22:12 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — starting...
+2026-11-05 19:22:12 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.10:5761
+2026-11-05 19:22:12 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-11-05 19:22:12 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-11-05 19:22:12 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-11-05 19:22:12 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-11-05 19:22:12 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-11-05 19:22:12 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-11-05 19:22:12 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.10:5761: [Errno 99] Cannot assign requested address
+2026-11-05 19:22:12 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:22:12 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: [Errno 99] Cannot assign requested address
+2026-11-05 19:22:12 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:22:12 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: [Errno 99] Cannot assign requested address
+2026-11-05 19:22:12 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:22:12 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-11-05 19:22:12 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:22:32 [INFO    ] app.services.websocket.manager — Control client connected to slot 1 - total: 1
+2026-11-05 19:22:39 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 1 - remaining: 0
+2026-11-05 19:22:39 [INFO    ] app.services.websocket.manager — Control client connected to slot 2 - total: 1
+2026-11-05 19:22:40 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 2 - remaining: 0
+2026-11-05 19:22:40 [INFO    ] app.services.websocket.manager — Control client connected to slot 1 - total: 1
+2026-11-05 19:22:42 [INFO    ] app.services.websocket.manager — Control client connected to slot 2 - total: 1
+2026-11-05 19:22:42 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 1 - remaining: 0
+2026-11-05 19:22:42 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 2 - remaining: 0
+2026-11-05 19:23:33 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:14550 — starting...
+2026-11-05 19:23:33 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.10:14550
+2026-11-05 19:23:33 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-11-05 19:23:33 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-11-05 19:23:33 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-11-05 19:23:33 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-11-05 19:23:33 [INFO    ] app.routers.control — Mission config updated: slot=3 ip=192.168.1.12 port=14560
+2026-11-05 19:23:33 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.10:14550: [Errno 99] Cannot assign requested address
+2026-11-05 19:23:33 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:14550 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:23:33 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-11-05 19:23:33 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-11-05 19:23:33 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: [Errno 99] Cannot assign requested address
+2026-11-05 19:23:33 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:23:33 [INFO    ] app.routers.control — Mission config updated: slot=4 ip=192.168.1.13 port=14561
+2026-11-05 19:23:33 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: [Errno 99] Cannot assign requested address
+2026-11-05 19:23:33 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:23:33 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-11-05 19:23:33 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:24:03 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 100.95.70.29:14550 — starting...
+2026-11-05 19:24:03 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:100.95.70.29:14550
+2026-11-05 19:24:03 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-11-05 19:24:03 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-11-05 19:24:03 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-11-05 19:24:03 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-11-05 19:24:03 [INFO    ] app.routers.control — Mission config updated: slot=3 ip=192.168.1.12 port=14560
+2026-11-05 19:24:03 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:100.95.70.29:14550: [Errno 99] Cannot assign requested address
+2026-11-05 19:24:03 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 100.95.70.29:14550 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:24:03 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-11-05 19:24:03 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-11-05 19:24:03 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: [Errno 99] Cannot assign requested address
+2026-11-05 19:24:03 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:24:03 [INFO    ] app.routers.control — Mission config updated: slot=4 ip=192.168.1.13 port=14561
+2026-11-05 19:24:03 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: [Errno 99] Cannot assign requested address
+2026-11-05 19:24:03 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:24:03 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-11-05 19:24:03 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:32:35 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 100.95.70.29:14550 — starting...
+2026-11-05 19:32:35 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:100.95.70.29:14550
+2026-11-05 19:32:35 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-11-05 19:32:35 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-11-05 19:32:35 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-11-05 19:32:35 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-11-05 19:32:35 [INFO    ] app.routers.control — Mission config updated: slot=3 ip=192.168.1.12 port=14560
+2026-11-05 19:32:35 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-11-05 19:32:35 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-11-05 19:32:35 [INFO    ] app.routers.control — Mission config updated: slot=4 ip=192.168.1.13 port=14561
+2026-11-05 19:32:35 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:100.95.70.29:14550: [Errno 99] Cannot assign requested address
+2026-11-05 19:32:35 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 100.95.70.29:14550 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:32:35 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: [Errno 99] Cannot assign requested address
+2026-11-05 19:32:35 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:32:35 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: [Errno 99] Cannot assign requested address
+2026-11-05 19:32:35 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:32:35 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-11-05 19:32:35 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 19:39:59 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-11-05 19:39:59 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-11-05 19:39:59 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 19:39:59 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-11-05 19:39:59 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 19:39:59 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-11-05 19:39:59 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-11-05 19:40:00 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 19:40:00 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-11-05 19:40:00 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 19:40:00 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-11-05 19:40:00 [INFO    ] app.main — Ground Station shutting down…
+2026-11-05 19:40:01 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session test
+2026-11-05 19:40:02 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-11-05 19:40:02 [INFO    ] app.main — Ground Station stopped.
+2026-11-05 19:40:02 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-11-05 19:40:02 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261105_194002.csv
+2026-11-05 19:40:02 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 19:40:02 [INFO    ] app.main —   UAV Ground Station starting up
+2026-11-05 19:40:02 [INFO    ] app.main —   Web  port : 8000
+2026-11-05 19:40:02 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-11-05 19:40:02 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 19:40:02 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-11-05 19:40:02 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-11-05 19:40:02 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-11-05 19:40:03 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-11-05 19:40:03 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261105_194003.csv
+2026-11-05 19:40:03 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 19:40:03 [INFO    ] app.main —   UAV Ground Station starting up
+2026-11-05 19:40:03 [INFO    ] app.main —   Web  port : 8000
+2026-11-05 19:40:03 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-11-05 19:40:03 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 19:40:03 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-11-05 19:40:03 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-11-05 19:40:03 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-11-05 19:40:03 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-11-05 19:40:03 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-11-05 19:40:03 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-11-05 19:40:03 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 19:40:03 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-11-05 19:40:03 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 19:40:03 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-11-05 19:40:03 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-11-05 19:40:03 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-11-05 19:40:03 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-11-05 19:40:03 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-11-05 19:40:03 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-11-05 19:40:03 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 19:40:03 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-11-05 19:40:03 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 19:40:03 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-11-05 19:40:03 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-11-05 19:55:25 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-11-05 19:55:25 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-11-05 19:55:25 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 19:55:25 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-11-05 19:55:26 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 19:55:26 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-11-05 19:55:26 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-11-05 19:55:26 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 19:55:26 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-11-05 19:55:26 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 19:55:26 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-11-05 19:55:26 [INFO    ] app.main — Ground Station shutting down…
+2026-11-05 19:55:27 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-11-05 19:55:28 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-11-05 19:55:28 [INFO    ] app.main — Ground Station stopped.
+2026-11-05 19:55:28 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-11-05 19:55:28 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261105_195528.csv
+2026-11-05 19:55:28 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 19:55:28 [INFO    ] app.main —   UAV Ground Station starting up
+2026-11-05 19:55:28 [INFO    ] app.main —   Web  port : 8000
+2026-11-05 19:55:28 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-11-05 19:55:28 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 19:55:28 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-11-05 19:55:28 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-11-05 19:55:28 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-11-05 19:55:28 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-11-05 19:55:28 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-11-05 19:55:28 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-11-05 19:55:28 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 19:55:28 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-11-05 19:55:28 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 19:55:28 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-11-05 19:55:28 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-11-05 19:55:28 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-11-05 19:55:28 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-11-05 19:55:28 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-11-05 19:55:28 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 19:55:28 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-11-05 19:55:28 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 19:55:28 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-11-05 19:55:28 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-11-05 19:55:28 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-11-05 20:04:39 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-11-05 20:04:39 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-11-05 20:04:39 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 20:04:39 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-11-05 20:04:40 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 20:04:40 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-11-05 20:04:40 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-11-05 20:04:40 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 20:04:40 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-11-05 20:04:40 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 20:04:40 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-11-05 20:04:40 [INFO    ] app.main — Ground Station shutting down…
+2026-11-05 20:04:41 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-11-05 20:04:42 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-11-05 20:04:42 [INFO    ] app.main — Ground Station stopped.
+2026-11-05 20:04:42 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-11-05 20:04:42 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261105_200442.csv
+2026-11-05 20:04:42 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 20:04:42 [INFO    ] app.main —   UAV Ground Station starting up
+2026-11-05 20:04:42 [INFO    ] app.main —   Web  port : 8000
+2026-11-05 20:04:42 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-11-05 20:04:42 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 20:04:42 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-11-05 20:04:42 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-11-05 20:04:42 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-11-05 20:04:42 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-11-05 20:04:42 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-11-05 20:04:42 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-11-05 20:04:42 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 20:04:42 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-11-05 20:04:42 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 20:04:42 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-11-05 20:04:42 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-11-05 20:04:42 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-11-05 20:04:42 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-11-05 20:04:42 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-11-05 20:04:42 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 20:04:42 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-11-05 20:04:42 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 20:04:42 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-11-05 20:04:42 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-11-05 20:04:42 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-11-05 20:05:19 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-11-05 20:05:19 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-11-05 20:05:19 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-11-05 20:05:20 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 20:05:20 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-11-05 20:05:20 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 20:05:20 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-11-05 20:05:20 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-11-05 20:05:20 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 20:05:20 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-11-05 20:05:20 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 20:05:20 [INFO    ] app.main — Ground Station shutting down…
+2026-11-05 20:05:21 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-11-05 20:05:22 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-11-05 20:05:22 [INFO    ] app.main — Ground Station stopped.
+2026-11-05 20:05:23 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-11-05 20:05:23 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261105_200523.csv
+2026-11-05 20:05:23 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 20:05:23 [INFO    ] app.main —   UAV Ground Station starting up
+2026-11-05 20:05:23 [INFO    ] app.main —   Web  port : 8000
+2026-11-05 20:05:23 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-11-05 20:05:23 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 20:05:23 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-11-05 20:05:23 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-11-05 20:05:23 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-11-05 20:05:24 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-11-05 20:05:24 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261105_200524.csv
+2026-11-05 20:05:24 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 20:05:24 [INFO    ] app.main —   UAV Ground Station starting up
+2026-11-05 20:05:24 [INFO    ] app.main —   Web  port : 8000
+2026-11-05 20:05:24 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-11-05 20:05:24 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 20:05:24 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-11-05 20:05:24 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-11-05 20:05:24 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-11-05 20:05:24 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-11-05 20:05:24 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-11-05 20:05:24 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-11-05 20:05:24 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-11-05 20:05:24 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 20:05:24 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-11-05 20:05:24 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 20:05:24 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-11-05 20:05:24 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-11-05 20:05:24 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-11-05 20:05:24 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-11-05 20:05:24 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-11-05 20:05:24 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 20:05:24 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-11-05 20:05:24 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 20:05:24 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-11-05 20:05:24 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-11-05 20:06:04 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-11-05 20:06:04 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-11-05 20:06:04 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-11-05 20:06:04 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 20:06:04 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-11-05 20:06:05 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 20:06:05 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-11-05 20:06:05 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-11-05 20:06:05 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 20:06:05 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-11-05 20:06:05 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 20:06:05 [INFO    ] app.main — Ground Station shutting down…
+2026-11-05 20:06:06 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-11-05 20:06:07 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-11-05 20:06:07 [INFO    ] app.main — Ground Station stopped.
+2026-11-05 20:06:07 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-11-05 20:06:07 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261105_200607.csv
+2026-11-05 20:06:07 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 20:06:07 [INFO    ] app.main —   UAV Ground Station starting up
+2026-11-05 20:06:07 [INFO    ] app.main —   Web  port : 8000
+2026-11-05 20:06:07 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-11-05 20:06:07 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 20:06:07 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-11-05 20:06:07 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-11-05 20:06:07 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-11-05 20:06:07 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-11-05 20:06:07 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-11-05 20:06:07 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-11-05 20:06:07 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 20:06:07 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-11-05 20:06:07 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 20:06:07 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-11-05 20:06:07 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-11-05 20:06:07 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-11-05 20:06:07 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-11-05 20:06:07 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-11-05 20:06:07 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 20:06:07 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-11-05 20:06:07 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 20:06:07 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-11-05 20:06:07 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-11-05 20:06:07 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-11-05 20:06:09 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-11-05 20:06:09 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-11-05 20:06:09 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 20:06:09 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-11-05 20:06:10 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 20:06:10 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-11-05 20:06:10 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-11-05 20:06:10 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 20:06:10 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-11-05 20:06:11 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 20:06:11 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-11-05 20:06:11 [INFO    ] app.main — Ground Station shutting down…
+2026-11-05 20:06:11 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session uav_1
+2026-11-05 20:06:11 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-11-05 20:06:11 [INFO    ] app.main — Ground Station stopped.
+2026-11-05 20:06:12 [INFO    ] app.services.video.manager — MultiStreamManager ready (fps_limit=30, jpeg_quality=80)
+2026-11-05 20:06:12 [INFO    ] app.services.mavlink.swarm_coordinator — APF CSV logging initialized: logs/apf/apf_log_20261105_200612.csv
+2026-11-05 20:06:12 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 20:06:12 [INFO    ] app.main —   UAV Ground Station starting up
+2026-11-05 20:06:12 [INFO    ] app.main —   Web  port : 8000
+2026-11-05 20:06:12 [INFO    ] app.main —   Host      : 0.0.0.0
+2026-11-05 20:06:12 [INFO    ] app.main — ═══════════════════════════════════════════
+2026-11-05 20:06:12 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6001 for session uav_1
+2026-11-05 20:06:12 [INFO    ] app.services.image.receiver — UavImageReceiver listening on 0.0.0.0:6002 for session uav_2
+2026-11-05 20:06:12 [INFO    ] app.main — Ground Station ready — open http://0.0.0.0:8000
+2026-11-05 20:06:12 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
+2026-11-05 20:06:12 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
+2026-11-05 20:06:12 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5000
+2026-11-05 20:06:12 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 20:06:12 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5000
+2026-11-05 20:06:12 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 20:06:12 [INFO    ] app.services.websocket.manager — Video client connected to port 5000 - total: 1
+2026-11-05 20:06:12 [INFO    ] app.services.video.manager — Broadcast loop started for port 5000
+2026-11-05 20:06:12 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5002
+2026-11-05 20:06:12 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5002
+2026-11-05 20:06:12 [INFO    ] app.services.video.manager — Starting new VideoReceiver for port 5601
+2026-11-05 20:06:12 [INFO    ] app.services.video.receiver — VideoReceiver created (Source: UDP)
+2026-11-05 20:06:12 [INFO    ] app.services.video.receiver — VideoReceiver listening on UDP port 5601
+2026-11-05 20:06:12 [INFO    ] app.services.video.receiver — VideoReceiver thread started for udp
+2026-11-05 20:06:12 [INFO    ] app.services.websocket.manager — Video client connected to port 5601 - total: 1
+2026-11-05 20:06:12 [INFO    ] app.services.video.manager — Broadcast loop started for port 5601
+2026-11-05 20:06:12 [INFO    ] app.services.websocket.manager — Telemetry client connected - total: 1
+2026-11-05 20:07:27 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
+2026-11-05 20:07:27 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5000 - remaining: 0
+2026-11-05 20:07:27 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5000
+2026-11-05 20:07:27 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 20:07:27 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
+2026-11-05 20:07:28 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 20:07:28 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
+2026-11-05 20:07:28 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
+2026-11-05 20:07:28 [INFO    ] app.services.video.receiver — VideoReceiver stopped
+2026-11-05 20:07:28 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5002
+2026-11-05 20:07:28 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
+2026-11-05 20:07:57 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — starting...
+2026-11-05 20:07:57 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.10:5761
+2026-11-05 20:07:57 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — starting...
+2026-11-05 20:07:57 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.11:5762
+2026-11-05 20:07:57 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — starting...
+2026-11-05 20:07:57 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.13:5764
+2026-11-05 20:07:57 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — starting...
+2026-11-05 20:07:57 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:192.168.1.12:5763
+2026-11-05 20:07:57 [INFO    ] app.routers.control — Mission config updated: slot=3 ip=192.168.1.12 port=14560
+2026-11-05 20:07:57 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.10:5761: [Errno 99] Cannot assign requested address
+2026-11-05 20:07:57 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 1 → 192.168.1.10:5761 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 20:07:57 [INFO    ] app.routers.control — Mission config updated: slot=4 ip=192.168.1.13 port=14561
+2026-11-05 20:07:57 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.11:5762: [Errno 99] Cannot assign requested address
+2026-11-05 20:07:57 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 2 → 192.168.1.11:5762 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 20:07:57 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.13:5764: [Errno 99] Cannot assign requested address
+2026-11-05 20:07:57 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 192.168.1.13:5764 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 20:07:57 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:192.168.1.12:5763: [Errno 99] Cannot assign requested address
+2026-11-05 20:07:57 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 192.168.1.12:5763 — FAILED: [Errno 99] Cannot assign requested address
+2026-11-05 20:10:05 [INFO    ] app.services.image.receiver — Frame #1 saved: 20261105_201005_212_00000.jpg (126.7 KB)
+2026-11-05 20:10:06 [INFO    ] app.services.image.receiver — Frame #2 saved: 20261105_201006_234_00001.jpg (126.7 KB)
+2026-11-05 20:10:06 [INFO    ] app.services.image.receiver — Frame #3 saved: 20261105_201006_730_00002.jpg (127.7 KB)
+2026-11-05 20:10:07 [INFO    ] app.services.image.receiver — Frame #4 saved: 20261105_201007_218_00003.jpg (126.9 KB)
+2026-11-05 20:10:08 [WARNING ] app.services.image.receiver — Frame 2148680879 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:08 [WARNING ] app.services.image.receiver — Frame 2148680881 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:08 [WARNING ] app.services.image.receiver — Frame 2148680883 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:08 [WARNING ] app.services.image.receiver — Frame 2148680885 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:08 [INFO    ] app.services.image.receiver — Frame #5 saved: 20261105_201008_254_00004.jpg (127.6 KB)
+2026-11-05 20:10:09 [INFO    ] app.services.image.receiver — Frame #6 saved: 20261105_201009_209_00005.jpg (126.9 KB)
+2026-11-05 20:10:10 [INFO    ] app.services.image.receiver — Frame #7 saved: 20261105_201010_233_00006.jpg (126.8 KB)
+2026-11-05 20:10:10 [INFO    ] app.services.image.receiver — Frame #8 saved: 20261105_201010_727_00007.jpg (127.5 KB)
+2026-11-05 20:10:18 [WARNING ] app.services.image.receiver — Frame 2148680887 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:18 [WARNING ] app.services.image.receiver — Frame 2148680889 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:18 [WARNING ] app.services.image.receiver — Frame 2148680891 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:18 [WARNING ] app.services.image.receiver — Frame 2148680895 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:18 [WARNING ] app.services.image.receiver — Frame 2148680897 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:18 [WARNING ] app.services.image.receiver — Frame 2148680899 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:18 [WARNING ] app.services.image.receiver — Frame 2148680903 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:18 [WARNING ] app.services.image.receiver — Frame 2148680905 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:18 [WARNING ] app.services.image.receiver — Frame 2148680907 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:29 [WARNING ] app.services.image.receiver — Frame 2148680909 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:29 [WARNING ] app.services.image.receiver — Frame 2148680911 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:29 [WARNING ] app.services.image.receiver — Frame 2148680913 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:29 [WARNING ] app.services.image.receiver — Frame 2148680915 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:29 [WARNING ] app.services.image.receiver — Frame 2148680917 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:29 [WARNING ] app.services.image.receiver — Frame 2148680919 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:29 [WARNING ] app.services.image.receiver — Frame 2148680921 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:29 [WARNING ] app.services.image.receiver — Frame 2148680923 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:29 [WARNING ] app.services.image.receiver — Frame 2148680925 timeout – dihapus (tidak lengkap)
+2026-11-05 20:10:29 [WARNING ] app.services.image.receiver — Frame 2148680927 timeout – dihapus (tidak lengkap)
+2026-11-05 20:21:14 [INFO    ] app.services.websocket.manager — Control client connected to slot 1 - total: 1
+2026-11-05 20:21:15 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 1 - remaining: 0
+2026-11-05 20:21:15 [INFO    ] app.services.websocket.manager — Control client connected to slot 1 - total: 1
+2026-11-05 20:21:15 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 1 - remaining: 0
+2026-11-05 20:21:16 [INFO    ] app.services.websocket.manager — Control client connected to slot 1 - total: 1
+2026-11-05 20:21:16 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 1 - remaining: 0
+2026-11-05 20:21:16 [WARNING ] app.services.mavlink.swarm_coordinator — Takeoff positions are identical (0.0m). Assuming SITL without offsets; bypassing interlock.
+2026-11-05 20:21:16 [WARNING ] app.services.mavlink.swarm_coordinator — Takeoff positions are identical (0.0m). Assuming SITL without offsets; bypassing interlock.
+2026-11-05 20:21:16 [INFO    ] app.services.websocket.manager — Control client connected to slot 1 - total: 1
+2026-11-05 20:21:17 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 1 - remaining: 0
+2026-11-05 20:21:17 [WARNING ] app.services.mavlink.swarm_coordinator — Takeoff positions are identical (0.0m). Assuming SITL without offsets; bypassing interlock.
+2026-11-05 20:21:17 [WARNING ] app.services.mavlink.swarm_coordinator — Takeoff positions are identical (0.0m). Assuming SITL without offsets; bypassing interlock.
+2026-11-05 20:21:18 [INFO    ] app.services.websocket.manager — Control client connected to slot 1 - total: 1
+2026-11-05 20:21:19 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 1 - remaining: 0
+2026-11-05 20:24:36 [INFO    ] app.services.image.receiver — Frame #1 saved: 20261105_202436_525_00000.jpg (133.4 KB)
+2026-11-05 20:24:37 [INFO    ] app.services.image.receiver — Frame #2 saved: 20261105_202437_019_00001.jpg (128.2 KB)
+2026-11-05 20:24:37 [INFO    ] app.services.image.receiver — Frame #3 saved: 20261105_202437_531_00002.jpg (128.0 KB)
+2026-11-05 20:24:38 [INFO    ] app.services.image.receiver — Frame #4 saved: 20261105_202438_514_00003.jpg (127.7 KB)
+2026-11-05 20:24:39 [INFO    ] app.services.image.receiver — Frame #5 saved: 20261105_202439_522_00004.jpg (127.9 KB)
+2026-11-05 20:24:40 [INFO    ] app.services.image.receiver — Frame #6 saved: 20261105_202440_524_00005.jpg (133.6 KB)
+2026-11-05 20:24:41 [WARNING ] app.services.image.receiver — Frame 3204724014 timeout – dihapus (tidak lengkap)
+2026-11-05 20:24:41 [WARNING ] app.services.image.receiver — Frame 3204724018 timeout – dihapus (tidak lengkap)
+2026-11-05 20:24:41 [WARNING ] app.services.image.receiver — Frame 3204724022 timeout – dihapus (tidak lengkap)
+2026-11-05 20:24:41 [INFO    ] app.services.image.receiver — Frame #7 saved: 20261105_202441_532_00006.jpg (128.0 KB)
+2026-11-05 20:24:42 [INFO    ] app.services.image.receiver — Frame #8 saved: 20261105_202442_524_00007.jpg (128.1 KB)
+2026-11-05 20:24:43 [INFO    ] app.services.image.receiver — Frame #9 saved: 20261105_202443_032_00008.jpg (127.2 KB)
+2026-11-05 20:24:43 [INFO    ] app.services.image.receiver — Frame #10 saved: 20261105_202443_538_00009.jpg (133.4 KB)
+2026-11-05 20:24:44 [INFO    ] app.services.image.receiver — Frame #11 saved: 20261105_202444_025_00010.jpg (126.7 KB)
+2026-11-05 20:24:44 [INFO    ] app.services.image.receiver — Frame #12 saved: 20261105_202444_531_00011.jpg (128.0 KB)
+2026-11-05 20:24:45 [INFO    ] app.services.image.receiver — Frame #13 saved: 20261105_202445_527_00012.jpg (128.3 KB)
+2026-11-05 20:24:46 [INFO    ] app.services.image.receiver — Frame #14 saved: 20261105_202446_024_00013.jpg (127.7 KB)
+2026-11-05 20:24:46 [INFO    ] app.services.image.receiver — Frame #15 saved: 20261105_202446_530_00014.jpg (133.4 KB)
+2026-11-05 20:24:47 [INFO    ] app.services.image.receiver — Frame #16 saved: 20261105_202447_520_00015.jpg (133.1 KB)
+2026-11-05 20:24:48 [INFO    ] app.services.image.receiver — Frame #17 saved: 20261105_202448_528_00016.jpg (133.4 KB)
+2026-11-05 20:24:49 [INFO    ] app.services.image.receiver — Frame #18 saved: 20261105_202449_523_00017.jpg (128.1 KB)
+2026-11-05 20:24:50 [INFO    ] app.services.image.receiver — Frame #19 saved: 20261105_202450_532_00018.jpg (128.1 KB)
+2026-11-05 20:24:51 [WARNING ] app.services.image.receiver — Frame 3204724026 timeout – dihapus (tidak lengkap)
+2026-11-05 20:24:51 [WARNING ] app.services.image.receiver — Frame 3204724028 timeout – dihapus (tidak lengkap)
+2026-11-05 20:24:51 [WARNING ] app.services.image.receiver — Frame 3204724030 timeout – dihapus (tidak lengkap)
+2026-11-05 20:24:51 [WARNING ] app.services.image.receiver — Frame 3204724032 timeout – dihapus (tidak lengkap)
+2026-11-05 20:24:51 [WARNING ] app.services.image.receiver — Frame 3204724034 timeout – dihapus (tidak lengkap)
+2026-11-05 20:24:51 [WARNING ] app.services.image.receiver — Frame 3204724040 timeout – dihapus (tidak lengkap)
+2026-11-05 20:24:51 [INFO    ] app.services.image.receiver — Frame #20 saved: 20261105_202451_527_00019.jpg (127.6 KB)
+2026-11-05 20:24:52 [INFO    ] app.services.image.receiver — Frame #21 saved: 20261105_202452_019_00020.jpg (127.9 KB)
+2026-11-05 20:24:52 [INFO    ] app.services.image.receiver — Frame #22 saved: 20261105_202452_522_00021.jpg (127.5 KB)
+2026-11-05 20:24:53 [INFO    ] app.services.image.receiver — Frame #23 saved: 20261105_202453_592_00022.jpg (127.7 KB)
+2026-11-05 20:24:54 [INFO    ] app.services.image.receiver — Frame #24 saved: 20261105_202454_035_00023.jpg (127.5 KB)
+2026-11-05 20:24:54 [INFO    ] app.services.image.receiver — Frame #25 saved: 20261105_202454_536_00024.jpg (127.3 KB)
+2026-11-05 20:24:55 [INFO    ] app.services.image.receiver — Frame #26 saved: 20261105_202455_546_00025.jpg (133.7 KB)
+2026-11-05 20:24:56 [INFO    ] app.services.image.receiver — Frame #27 saved: 20261105_202456_523_00026.jpg (128.0 KB)
+2026-11-05 20:24:57 [INFO    ] app.services.image.receiver — Frame #28 saved: 20261105_202457_536_00027.jpg (127.6 KB)
+2026-11-05 20:24:58 [INFO    ] app.services.image.receiver — Frame #29 saved: 20261105_202458_527_00028.jpg (128.0 KB)
+2026-11-05 20:24:59 [INFO    ] app.services.image.receiver — Frame #30 saved: 20261105_202459_029_00029.jpg (127.3 KB)
+2026-11-05 20:24:59 [INFO    ] app.services.image.receiver — Frame #31 saved: 20261105_202459_523_00030.jpg (128.1 KB)
+2026-11-05 20:25:00 [INFO    ] app.services.image.receiver — Frame #32 saved: 20261105_202500_525_00031.jpg (127.9 KB)
+2026-11-05 20:25:01 [INFO    ] app.services.image.receiver — Frame #33 saved: 20261105_202501_016_00032.jpg (127.6 KB)
+2026-11-05 20:25:01 [WARNING ] app.services.image.receiver — Frame 3204724044 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:01 [WARNING ] app.services.image.receiver — Frame 3204724046 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:01 [WARNING ] app.services.image.receiver — Frame 3204724048 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:01 [WARNING ] app.services.image.receiver — Frame 3204724050 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:01 [WARNING ] app.services.image.receiver — Frame 3204724052 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:01 [WARNING ] app.services.image.receiver — Frame 3204724056 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:01 [WARNING ] app.services.image.receiver — Frame 3204724060 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:01 [WARNING ] app.services.image.receiver — Frame 3204724062 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:12 [WARNING ] app.services.image.receiver — Frame 3204724064 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:12 [WARNING ] app.services.image.receiver — Frame 3204724066 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:12 [WARNING ] app.services.image.receiver — Frame 3204724070 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:12 [WARNING ] app.services.image.receiver — Frame 3204724074 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:12 [WARNING ] app.services.image.receiver — Frame 3204724078 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:12 [WARNING ] app.services.image.receiver — Frame 3204724080 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:22 [WARNING ] app.services.image.receiver — Frame 3204724088 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:22 [WARNING ] app.services.image.receiver — Frame 3204724090 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:22 [WARNING ] app.services.image.receiver — Frame 3204724092 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:22 [WARNING ] app.services.image.receiver — Frame 3204724096 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:22 [WARNING ] app.services.image.receiver — Frame 3204724098 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:22 [WARNING ] app.services.image.receiver — Frame 3204724100 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:22 [WARNING ] app.services.image.receiver — Frame 3204724104 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:32 [WARNING ] app.services.image.receiver — Frame 3204724106 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:32 [WARNING ] app.services.image.receiver — Frame 3204724108 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:32 [WARNING ] app.services.image.receiver — Frame 3204724113 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:32 [WARNING ] app.services.image.receiver — Frame 3204724114 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:32 [WARNING ] app.services.image.receiver — Frame 3204724116 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:32 [WARNING ] app.services.image.receiver — Frame 3204724118 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:32 [WARNING ] app.services.image.receiver — Frame 3204724122 timeout – dihapus (tidak lengkap)
+2026-11-05 20:25:32 [WARNING ] app.services.image.receiver — Frame 3204724124 timeout – dihapus (tidak lengkap)
+2026-11-05 20:35:10 [INFO    ] app.main — Ground Station shutting down…
+2026-11-05 20:35:11 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6001 stopped for session test
+2026-11-05 20:35:11 [INFO    ] app.services.image.receiver — UavImageReceiver on port 6002 stopped for session uav_2
+2026-11-05 20:35:11 [INFO    ] app.main — Ground Station stopped.

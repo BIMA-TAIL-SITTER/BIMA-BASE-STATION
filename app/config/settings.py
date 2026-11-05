@@ -89,7 +89,7 @@ class Settings(BaseSettings):
         description="Enable auto-stitching when threshold is reached (per slot)"
     )
     IMAGE_RECEIVER_FOLDER_MONITORING_ENABLED: bool = Field(
-        default=True,
+        default=False,
         description="Enable folder monitoring for new images (per slot)"
     )
     IMAGE_RECEIVER_OUTPUT_NAME: str = Field(
