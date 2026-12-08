@@ -79,8 +79,7 @@ def extract_flight_metadata(image_path: str) -> Dict:
         result["latitude"] = 0.0
         result["longitude"] = 0.0
         result["altitude"] = 0.0
-        result["roll"] = 0.0
-        result["pitch"] = 0.0
+
         result["yaw"] = 0.0
         result["has_telemetry"] = False
 
