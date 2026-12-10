@@ -9,20 +9,30 @@ export interface StitchConfig {
 export interface StitchSessionSummary {
   session_id: string;
   image_count: number;
+  accepted_count: number;
   is_stitching: boolean;
   monitoring: boolean;
   auto_stitch: boolean;
 }
 
+export interface StitchImageSource {
+  uavId: number;
+  label: string;
+  imagePort: number;
+}
+
 export interface StitchSessionStatus {
   session_id: string;
   image_count: number;
+  accepted_count: number;
   is_stitching: boolean;
   auto_stitch_enabled: boolean;
   auto_stitch_threshold: number;
   folder_monitoring_enabled: boolean;
   last_stitch_count: number;
   images_since_last_stitch: number;
+  attached_uav_id: number | null;
+  capture_enabled: boolean;
 }
 
 export type StitchWsEvent =

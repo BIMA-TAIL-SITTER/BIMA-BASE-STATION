@@ -6,6 +6,8 @@ import { useGCSStore } from "@/hooks/useGCSStore";
 import { useStitchWebSocket } from "@/hooks/useStitchWebSocket";
 import {
   captureStreamImage,
+  attachImageSource,
+  toggleCapture,
   createSession,
   getSessionStatus,
   listIntermediates,
@@ -13,11 +15,13 @@ import {
   toggleAutoStitch,
   toggleMonitoring,
   triggerStitch,
+  clearSession,
   uploadImages,
 } from "@/lib/stitchApi";
 import type {
   StitchConfig,
   StitchEventRecord,
+  StitchImageSource,
   StitchSessionStatus,
   StitchSessionSummary,
   StitchStreamSource,
@@ -65,6 +69,18 @@ export function StitchingPanel() {
           ? jsonPort
           : undefined,
       }];
+    })
+  ), [uavs]);
+
+  // image stream port sources
+  const imageSources: StitchImageSource[] = useMemo(() => (
+    UAV_IDS.flatMap((uavId) => {
+      const connection = uavs[uavId];
+      const port = Number.parseInt(connection?.imagePort ?? "", 10);
+      if (!Number.isInteger(port) || port < 1 || port > 65_535) return [];
+      return [{
+        uavId, label: UAV_AGENT_BY_ID[uavId].label, imagePort: port,
+      }]
     })
   ), [uavs]);
 
@@ -244,6 +260,35 @@ export function StitchingPanel() {
     });
   };
 
+  const handleAttachSource = async (source: StitchImageSource) => {
+    if (!selectedSessionId) return;
+    await runAction("attach-source", async () => {
+      await attachImageSource(selectedSessionId, source);
+      await refreshSessionDetails(selectedSessionId);
+      setNotice(`${source.label} attached to session ${selectedSessionId}.`);
+    })
+  }
+
+  const handleToggleCapture = async (enable: boolean) => {
+    if (!selectedSessionId || !status?.attached_uav_id) return;
+    await runAction("toggle-capture", async () => {
+      await toggleCapture(status.attached_uav_id!, enable);
+      await refreshSessionDetails(selectedSessionId);
+      setNotice(`Capture ${enable ? "enabled" : "disabled"} for UAV ${status.attached_uav_id}.`);
+    });
+  };
+
+  const handleClearSession = async () => {
+    if (!selectedSessionId) return;
+    if (!window.confirm(`Permanently delete all images and reset "${selectedSessionId}"? This cannot be undone.`)) return;
+    await runAction("clear", async () => {
+      await clearSession(selectedSessionId);
+      await refreshSessionDetails(selectedSessionId);
+      await refreshSessions(selectedSessionId);
+      setNotice(`Session ${selectedSessionId} cleared`)
+    })
+  }
+
   const handleTrigger = async () => {
     if (!selectedSessionId) return;
     await runAction("stitch", async () => {
@@ -288,9 +333,13 @@ export function StitchingPanel() {
             onCreate={handleCreate}
             onToggleMonitoring={handleToggleMonitoring}
             onToggleAutoStitch={handleToggleAutoStitch}
+            onToggleCapture={handleToggleCapture}
+            onClearSession={handleClearSession}
             onUpload={handleUpload}
             streamSources={streamSources}
             onCaptureStream={handleCaptureStream}
+            imageSources={imageSources}
+            onAttachSource={handleAttachSource}
           />
 
           <div className="stitching-output-grid">

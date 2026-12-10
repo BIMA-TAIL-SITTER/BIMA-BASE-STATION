@@ -15570,9 +15570,9 @@ asyncio.exceptions.CancelledError
 2026-07-27 19:18:06 [INFO    ] app.services.websocket.manager — Control client connected to slot 1 - total: 3
 2026-07-27 19:18:37 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 1 - remaining: 2
 2026-07-27 19:18:37 [INFO    ] app.services.websocket.manager — Control client connected to slot 3 - total: 2
-2026-07-27 19:18:41 [ERROR   ] app.routers.telemetry — Mission download failed for slot 3: 
-2026-07-27 19:18:48 [ERROR   ] app.routers.telemetry — Mission download failed for slot 3: 
-2026-07-27 19:18:58 [ERROR   ] app.routers.telemetry — Mission download failed for slot 3: 
+2026-07-27 19:18:41 [ERROR   ] app.routers.telemetry — Mission download failed for slot 3:
+2026-07-27 19:18:48 [ERROR   ] app.routers.telemetry — Mission download failed for slot 3:
+2026-07-27 19:18:58 [ERROR   ] app.routers.telemetry — Mission download failed for slot 3:
 2026-07-27 19:20:06 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 3 - remaining: 1
 2026-07-27 19:20:06 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 3 - remaining: 0
 2026-07-27 19:20:06 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 1 - remaining: 1
@@ -19111,7 +19111,7 @@ asyncio.exceptions.CancelledError
 2026-08-03 11:49:43 [INFO    ] app.services.websocket.manager — Control client connected to slot 1 - total: 2
 2026-08-03 11:49:43 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 1 - remaining: 1
 2026-08-03 11:49:44 [INFO    ] app.services.websocket.manager — Control client connected to slot 3 - total: 1
-2026-08-03 11:50:23 [ERROR   ] app.routers.telemetry — Mission download failed for slot 3: 
+2026-08-03 11:50:23 [ERROR   ] app.routers.telemetry — Mission download failed for slot 3:
 2026-08-03 11:50:28 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 3 - remaining: 0
 2026-08-03 11:50:28 [INFO    ] app.services.websocket.manager — Control client connected to slot 1 - total: 2
 2026-08-03 11:50:29 [INFO    ] app.services.websocket.manager — Control client disconnected from slot 1 - remaining: 1
@@ -19374,7 +19374,7 @@ asyncio.exceptions.CancelledError
 2026-08-03 11:54:14 [ERROR   ] app.services.mavlink.telemetry_bridge — Failed to connect slot 2: Connection timed out (host unreachable)
 2026-08-03 11:54:14 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:0:0: Connection timed out (host unreachable)
 2026-08-03 11:54:14 [ERROR   ] app.services.mavlink.telemetry_bridge — Failed to connect slot 4: Connection timed out (host unreachable)
-2026-08-03 12:05:10 [ERROR   ] app.routers.telemetry — Mission download failed for slot 3: 
+2026-08-03 12:05:10 [ERROR   ] app.routers.telemetry — Mission download failed for slot 3:
 2026-08-03 12:05:11 [INFO    ] app.services.websocket.manager — Control client connected to slot 1 - total: 2
 2026-08-03 12:05:11 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5601 - remaining: 0
 2026-08-03 12:05:11 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5601
@@ -19387,7 +19387,7 @@ asyncio.exceptions.CancelledError
 2026-08-03 12:05:11 [INFO    ] app.services.video.manager — Stopping UdpTelemetryReceiver for JSON port 5001
 2026-08-03 12:05:11 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver stopped.
 2026-08-03 12:05:11 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
-2026-08-03 12:05:14 [ERROR   ] app.routers.telemetry — Mission download failed for slot 3: 
+2026-08-03 12:05:14 [ERROR   ] app.routers.telemetry — Mission download failed for slot 3:
 2026-08-03 12:05:15 [INFO    ] app.services.mavlink.connection — Connecting to MAVLink at udp:0:0
 2026-08-03 12:05:16 [INFO    ] app.services.video.manager — Starting new UdpTelemetryReceiver for JSON port 5001
 2026-08-03 12:05:16 [INFO    ] app.services.telemetry.udp_telemetry — UdpTelemetryReceiver listening on 0.0.0.0:5001
@@ -26148,8 +26148,8 @@ ConnectionResetError: [WinError 10054] An existing connection was forcibly close
 2026-08-26 15:09:25 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 100.95.70.29:14555 — FAILED: Heartbeat timeout
 2026-08-26 15:09:26 [ERROR   ] app.services.mavlink.connection — Failed to connect to udp:100.95.70.29:14555: Heartbeat timeout
 2026-08-26 15:09:26 [ERROR   ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 100.95.70.29:14555 — FAILED: Heartbeat timeout
-2026-08-26 15:10:17 [ERROR   ] app.routers.telemetry — Mission download failed for slot 4: 
-2026-08-26 15:10:21 [ERROR   ] app.routers.telemetry — Mission download failed for slot 4: 
+2026-08-26 15:10:17 [ERROR   ] app.routers.telemetry — Mission download failed for slot 4:
+2026-08-26 15:10:21 [ERROR   ] app.routers.telemetry — Mission download failed for slot 4:
 2026-08-26 15:10:30 [INFO    ] app.services.mavlink.command_bridge — ARM slot 4 force=True → MAV_RESULT_ACCEPTED (0)
 2026-08-26 15:10:35 [INFO    ] app.services.mavlink.command_bridge — DISARM slot 4 force=True → MAV_RESULT_ACCEPTED (0)
 2026-08-26 15:11:46 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 100.95.70.29:14555 — starting...
@@ -28103,7 +28103,7 @@ ConnectionResetError: [WinError 10054] An existing connection was forcibly close
 2026-09-03 14:26:06 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 3 → 172.21.240.1:14550 — SUCCESS
 2026-09-03 14:26:06 [INFO    ] app.services.mavlink.connection — Heartbeat received from udp:172.21.240.1:14553!
 2026-09-03 14:26:06 [INFO    ] app.services.mavlink.telemetry_bridge — connect_slot 4 → 172.21.240.1:14553 — SUCCESS
-2026-09-03 14:26:10 [ERROR   ] app.routers.telemetry — Mission download failed for slot 3: 
+2026-09-03 14:26:10 [ERROR   ] app.routers.telemetry — Mission download failed for slot 3:
 2026-09-03 14:26:20 [INFO    ] app.services.websocket.manager — Telemetry client disconnected - remaining: 0
 2026-09-03 14:26:20 [INFO    ] app.services.websocket.manager — Video client disconnected from port 5600 - remaining: 0
 2026-09-03 14:26:20 [INFO    ] app.services.video.manager — Stopping VideoReceiver for port 5600

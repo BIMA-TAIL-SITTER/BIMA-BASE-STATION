@@ -72,6 +72,9 @@ yolo_debug.log
 /stitching_service/sessions/*
 !/stitching_service/sessions/.gitkeep
 
+# dump
+dump_trash/dump_notes
+.vibe-wise
 # Durable local swarm journals (contain live operational state).
 /data/swarm.sqlite3*
 swarm-companion-state*.json*

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type {
   StitchConfig,
+  StitchImageSource,
   StitchSessionStatus,
   StitchSessionSummary,
   StitchStreamSource,
@@ -17,9 +18,13 @@ interface StitchingSessionControlProps {
   onCreate: (config: StitchConfig) => Promise<void>;
   onToggleMonitoring: (enable: boolean) => Promise<void>;
   onToggleAutoStitch: (enable: boolean) => Promise<void>;
+  onToggleCapture: (enable: boolean) => Promise<void>;
+  onClearSession: () => Promise<void>;
   onUpload: (files: File[]) => Promise<void>;
   streamSources: StitchStreamSource[];
   onCaptureStream: (source: StitchStreamSource) => Promise<void>;
+  imageSources: StitchImageSource[];
+  onAttachSource: (source: StitchImageSource) => Promise<void>;
 }
 
 function streamSourceKey(source: StitchStreamSource): string {
@@ -35,14 +40,19 @@ export function StitchingSessionControl({
   onCreate,
   onToggleMonitoring,
   onToggleAutoStitch,
+  onToggleCapture,
+  onClearSession,
   onUpload,
   streamSources,
   onCaptureStream,
+  imageSources,
+  onAttachSource,
 }: StitchingSessionControlProps) {
   const [sessionName, setSessionName] = useState("");
   const [threshold, setThreshold] = useState(5);
   const [files, setFiles] = useState<File[]>([]);
   const [selectedStreamKey, setSelectedStreamKey] = useState("");
+  const [selectedImageUavId, setSelectedImageUavId] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -54,8 +64,20 @@ export function StitchingSessionControl({
     });
   }, [streamSources]);
 
+  useEffect(() => {
+    setSelectedImageUavId((current) => {
+      if (current && imageSources.some((s) => String(s.uavId) === current)) {
+        return current;
+      }
+      return imageSources[0] ? String(imageSources[0].uavId) : "";
+    })
+  }, [imageSources])
+
   const selectedStream = streamSources.find(
     (source) => streamSourceKey(source) === selectedStreamKey,
+  );
+  const selectedImageSource = imageSources.find(
+    (source) => String(source.uavId) === selectedImageUavId,
   );
 
   const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
@@ -90,7 +112,9 @@ export function StitchingSessionControl({
 
       <div className="stitching-session-body">
         <div className="stitching-session-select-row">
+         <div className="stitching-active-session-group">
           <label className="operations-field">
+
             <span>Active session</span>
             <select
               value={selectedSessionId ?? ""}
@@ -105,7 +129,14 @@ export function StitchingSessionControl({
               ))}
             </select>
           </label>
-
+            <button
+              type="button" className="operations-button is-danger-outline"
+              onClick={() => void onClearSession()}
+              disabled={!selectedSessionId || status?.is_stitching || Boolean(pendingAction)}
+            >
+              {pendingAction === "clear" ? "Clearing" : "Clear Session"}
+          </button>
+        </div>
           <form className="stitching-create-form" onSubmit={handleCreate}>
             <label className="operations-field">
               <span>New session ID</span>
@@ -143,6 +174,10 @@ export function StitchingSessionControl({
           <div>
             <span>Images</span>
             <strong>{status?.image_count ?? 0}</strong>
+          </div>
+          <div>
+            <span>Accepted</span>
+            <strong>{status?.accepted_count ?? 0}</strong>
           </div>
           <div>
             <span>Since stitch</span>
@@ -198,6 +233,60 @@ export function StitchingSessionControl({
             >
               {pendingAction === "capture-stream" ? "Capturing" : "Capture Frame"}
             </button>
+          </div>
+        </div>
+        <div className="stitching-image-attach-row">
+            <label className="operations-field">
+            <span>Image stream port</span>
+            <select
+              value={selectedImageUavId}
+              onChange={(event) => setSelectedImageUavId(event.target.value)}
+              disabled={!imageSources.length || Boolean(pendingAction)}
+            >
+              {!imageSources.length && (
+                <option value="">No configured image ports</option>
+              )}
+              {imageSources.map((source) => (
+                <option key={source.uavId} value={source.uavId}>
+                  {source.label} - UDP {source.imagePort}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="stitching-stream-action">
+            <span>
+              {status?.attached_uav_id
+                ? `Attached · UAV ${status.attached_uav_id}`
+                : "Not attached"}
+            </span>
+            <button
+              type="button"
+              className="operations-button is-primary"
+              onClick={() => {
+                if (selectedImageSource) void onAttachSource(selectedImageSource);
+              }}
+              disabled={
+                !selectedSessionId
+                || !selectedImageSource
+                || Boolean(pendingAction)
+              }
+            >
+              {pendingAction === "attach-source" ? "Attaching" : "Attach Source"}
+            </button>
+          </div>
+          <div className="capture-gate-row">
+            <label className="stitching-toggle">
+              <input
+                type="checkbox"
+                checked={status?.capture_enabled ?? false}
+                onChange={(event) => void onToggleCapture(event.target.checked)}
+                disabled={!selectedSessionId || !status?.attached_uav_id || Boolean(pendingAction)}
+              />
+              <span>
+                <strong>Capture</strong>
+                <small>Enable image capture for the attached UAV.</small>
+              </span>
+            </label>
           </div>
         </div>
 
