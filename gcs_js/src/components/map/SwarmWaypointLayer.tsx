@@ -19,25 +19,15 @@ export function SwarmWaypointLayer() {
       setAltitude(mission.altitude);
       setPoint(event.latlng);
     },
-    click(event) {
-      // While picking a geofence center, a left-click sets it instead of dismissing the popup.
-      if (mission.geoPicking) {
-        mission.setGeoDraft({ lat: event.latlng.lat.toFixed(7), lon: event.latlng.lng.toFixed(7) });
-        mission.setGeoPicking(false);
-        return;
-      }
+    click() {
       setPoint(null);
     },
   });
   const safety = mission.state?.safety;
-  const [gLat, gLon, gRad] = [Number(mission.geoDraft.lat), Number(mission.geoDraft.lon), Number(mission.geoDraft.radius)];
-  const draftValid = [gLat, gLon, gRad].every(Number.isFinite) && Math.abs(gLat) <= 90 && Math.abs(gLon) <= 180 && gRad > 0;
-  const geofence = draftValid ? { lat: gLat, lon: gLon, radius: gRad, pending: true }
-    : typeof safety?.center_lat === "number" && typeof safety?.center_lon === "number"
-      ? { lat: safety.center_lat, lon: safety.center_lon, radius: safety.radius_m, pending: false } : null;
   return <>
-    {geofence && <Circle center={[geofence.lat, geofence.lon]} radius={geofence.radius}
-      pathOptions={{ color: geofence.pending ? "#fbbf24" : "#38bdf8", weight: 1.5, dashArray: "6,6", fillOpacity: 0.05 }} />}
+    {typeof safety?.center_lat === "number" && typeof safety?.center_lon === "number" && <Circle
+      center={[safety.center_lat, safety.center_lon]} radius={safety.radius_m}
+      pathOptions={{ color: "#38bdf8", weight: 1.5, dashArray: "6,6", fillOpacity: 0.05 }} />}
     {point && <Popup className="swarm-waypoint-popup" key={`${point.lat}-${point.lng}`} position={point} eventHandlers={{ remove: () => setPoint(null) }}>
       <form className="swarm-map-menu" onSubmit={async event => {
         event.preventDefault();
@@ -51,7 +41,7 @@ export function SwarmWaypointLayer() {
         <label>Altitude (m, relative home)<input type="number" required step="0.5" min={mission.state?.safety.min_alt_m ?? 1}
           max={mission.state?.safety.max_alt_m ?? 500} value={altitude} disabled={!mission.canAdd} onChange={e => setAltitude(Number(e.target.value))} /></label>
         {!mission.canAdd && <span>{mission.busy || mission.state?.busy ? "Menunggu sinkronisasi…"
-          : !mission.token && mission.locked ? "Isi token operator di Pengaturan lanjutan."
+          : !mission.token && mission.locked ? "Isi token operator di Swarm Config."
           : "Penambahan tersedia saat Aktif/Ditahan, kedua companion mendukungnya, dan total WP kurang dari 200."}</span>}
         {mission.error && <span role="alert">{mission.error}</span>}
         <button type="submit" disabled={!mission.canAdd}>{mission.busy ? "Mengirim…" : mission.locked ? "Tambah ke misi aktif" : "Add Waypoint Here"}</button>

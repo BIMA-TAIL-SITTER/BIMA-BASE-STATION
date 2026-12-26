@@ -173,6 +173,25 @@ class DispatchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.scheduler.state["phase"], "PARTIAL")
         self.assertEqual(set(self.scheduler.state["upload"].values()), {"UNKNOWN"})
 
+    async def test_geofence_move_to_a_new_site_can_drop_the_idle_plan(self):
+        with self.assertRaises(MissionConflict):
+            await self.scheduler.update_geofence(-6.99, 110.0, 500.0)
+        await self.scheduler.update_geofence(-6.99, 110.0, 500.0, clear_plan=True)
+        self.assertEqual(self.scheduler.state["plan"], {})
+        self.assertEqual(self.scheduler.state["phase"], "DRAFT")
+        self.assertAlmostEqual(self.scheduler.safety["center_lat"], -6.99)
+
+    async def test_geofence_clear_plan_never_drops_an_active_or_armed_mission(self):
+        self.scheduler.state["phase"] = "ACTIVE"
+        with self.assertRaises(MissionConflict):
+            await self.scheduler.update_geofence(-6.99, 110.0, 500.0, clear_plan=True)
+        self.scheduler.state["phase"] = "ABORTED"
+        self.link.states[3]["armed"] = True
+        with self.assertRaises(MissionConflict):
+            await self.scheduler.update_geofence(-6.99, 110.0, 500.0, clear_plan=True)
+        self.assertTrue(self.scheduler.state["plan"]["waypoints"])
+        self.assertEqual(self.scheduler.safety["center_lat"], -7)
+
     async def test_assignment_follows_route_plan_single_owner_parallel(self):
         await self.activate()
         route = self.scheduler.state["route"]

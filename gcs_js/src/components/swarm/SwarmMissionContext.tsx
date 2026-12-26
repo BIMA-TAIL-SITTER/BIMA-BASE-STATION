@@ -3,11 +3,14 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useGCSStore } from "@/hooks/useGCSStore";
 import { useWebSocket } from "@/hooks/useWebSocket";
-import type { DispatchState, DraftWaypoint } from "@/types/dispatch";
+import type { DispatchState, DraftWaypoint, SwarmSafetyLimits } from "@/types/dispatch";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 const CACHE = "bima-nearest-waypoint-draft-v1";
 const EDITABLE = ["DRAFT", "UPLOADED", "PARTIAL", "FAILED_UPLOAD", "COMPLETED", "ABORTED"];
+const ALTITUDE_KEY = "bima-swarm-copter-default-alt";
+
+const planKey = (value: DispatchState) => `${value.plan.mission_id ?? ""}@${value.plan.version ?? 0}`;
 
 interface MissionContext {
   state: DispatchState | null;
@@ -27,18 +30,13 @@ interface MissionContext {
   edit: (items: DraftWaypoint[]) => void;
   add: (lat: number, lon: number, alt: number) => Promise<boolean>;
   operate: (action: string, additions?: DraftWaypoint[]) => Promise<boolean>;
-  updateGeofence: (centerLat: number, centerLon: number, radiusM: number) => Promise<boolean>;
-  geoDraft: GeoDraft;
-  setGeoDraft: (patch: Partial<GeoDraft>) => void;
-  geoPicking: boolean;
-  setGeoPicking: (value: boolean) => void;
+  /** clearPlan drops an idle plan whose waypoints would fall outside the new geofence. */
+  updateGeofence: (centerLat: number, centerLon: number, radiusM: number, clearPlan?: boolean) => Promise<boolean>;
+  updateSafety: (limits: SwarmSafetyLimits) => Promise<boolean>;
   reload: () => void;
-}
-
-interface GeoDraft {
-  lat: string;
-  lon: string;
-  radius: string;
+  /** Kosongkan WP — allowed while copters are disconnected. */
+  canClear: boolean;
+  clearAll: () => Promise<boolean>;
 }
 
 const Context = createContext<MissionContext | null>(null);
@@ -54,18 +52,30 @@ export function SwarmMissionProvider({ children }: { children: ReactNode }) {
   const [altitude, setAltitude] = useState(10);
   const [selected, select] = useState<string | null>(null);
   const [token, setToken] = useState(""); // operator secret stays in memory only
-  const [geoDraft, setGeoDraftState] = useState<GeoDraft>({ lat: "", lon: "", radius: "" });
-  const setGeoDraft = useCallback((patch: Partial<GeoDraft>) => setGeoDraftState(prev => ({ ...prev, ...patch })), []);
-  const [geoPicking, setGeoPicking] = useState(false);
   const dirtyRef = useRef(false);
   const busyRef = useRef(false);
   const lastSnapshot = useRef(0);
+  const draftRef = useRef<DraftWaypoint[]>([]);
+  // Server plan the local edits started from; null when restored from the session cache.
+  const draftBase = useRef<string | null>(null);
+  const applyDraft = useCallback((items: DraftWaypoint[]) => {
+    draftRef.current = items;
+    setDraft(items);
+  }, []);
   const snapshot = useCallback((value: DispatchState) => {
     setState(value);
     lastSnapshot.current = Date.now();
     setConnected(true);
-    if (!dirtyRef.current && !busyRef.current) setDraft(value.plan.waypoints ?? []);
-  }, []);
+    if (busyRef.current) return;
+    // An empty local draft cannot be uploaded, so it must not hide a plan someone else
+    // (the fixed-wing relay, another GCS) has changed on the server since.
+    if (dirtyRef.current && draftRef.current.length === 0 && draftBase.current !== planKey(value)) {
+      dirtyRef.current = false;
+      setDirty(false);
+      sessionStorage.removeItem(CACHE);
+    }
+    if (!dirtyRef.current) applyDraft(value.plan.waypoints ?? []);
+  }, [applyDraft]);
   const onMessage = useCallback((text: string) => {
     try { snapshot(JSON.parse(text) as DispatchState); } catch { /* incomplete frame */ }
   }, [snapshot]);
@@ -79,9 +89,12 @@ export function SwarmMissionProvider({ children }: { children: ReactNode }) {
     if (cached) {
       try {
         const items = JSON.parse(cached) as DraftWaypoint[];
-        if (Array.isArray(items)) {
+        if (Array.isArray(items) && items.length) {
           dirtyRef.current = true;
+          draftRef.current = items;
           queueMicrotask(() => { if (active) { setDraft(items); setDirty(true); } });
+        } else {
+          sessionStorage.removeItem(CACHE);  // nothing to restore
         }
       } catch { sessionStorage.removeItem(CACHE); }
     }
@@ -95,17 +108,30 @@ export function SwarmMissionProvider({ children }: { children: ReactNode }) {
     return () => { active = false; clearInterval(timer); };
   }, [snapshot]);
 
+  // Default waypoint altitude is a one-time Swarm Config setting, kept per browser.
+  const altitudeLoaded = useRef(false);
+  useEffect(() => {
+    if (!altitudeLoaded.current) {
+      altitudeLoaded.current = true;
+      const saved = Number(localStorage.getItem(ALTITUDE_KEY));
+      if (saved > 0) queueMicrotask(() => setAltitude(saved));
+      return;
+    }
+    if (altitude > 0) localStorage.setItem(ALTITUDE_KEY, String(altitude));
+  }, [altitude]);
+
   const locked = Boolean(state && (state.edit_locked || !EDITABLE.includes(state.phase) || state.drones.some(d => d.armed))) || busy;
   const canAdd = !busy && !state?.busy && (locked ? state?.plan.waypoints?.length ?? 0 : draft.length) < 200
     && (!locked || Boolean(state?.append_allowed && connected && token));
   const edit = useCallback((items: DraftWaypoint[]) => {
     if (locked) return;
     const normalized = items.map((item, index) => ({ ...item, sequence: index + 1 }));
+    if (!dirtyRef.current) draftBase.current = state ? planKey(state) : null;
     dirtyRef.current = true;
     setDirty(true);
-    setDraft(normalized);
+    applyDraft(normalized);
     sessionStorage.setItem(CACHE, JSON.stringify(normalized));
-  }, [locked]);
+  }, [locked, state, applyDraft]);
   const add = async (lat: number, lon: number, alt: number) => {
     if (!canAdd || busyRef.current || ![lat, lon, alt].every(Number.isFinite) || alt <= 0) return false;
     const task_id = `wp-${crypto.randomUUID()}`;
@@ -119,7 +145,7 @@ export function SwarmMissionProvider({ children }: { children: ReactNode }) {
   const reload = () => {
     dirtyRef.current = false;
     setDirty(false);
-    setDraft(state?.plan.waypoints ?? []);
+    applyDraft(state?.plan.waypoints ?? []);
     sessionStorage.removeItem(CACHE);
   };
 
@@ -162,7 +188,7 @@ export function SwarmMissionProvider({ children }: { children: ReactNode }) {
         ...(action === "append" ? { waypoints: additions ?? current.append_pending?.waypoints ?? [] } : {}),
       });
       setState(result);
-      if (!dirtyRef.current) setDraft(result.plan.waypoints ?? []);
+      if (!dirtyRef.current) applyDraft(result.plan.waypoints ?? []);
       return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Mission request failed");
@@ -173,22 +199,63 @@ export function SwarmMissionProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const updateGeofence = async (centerLat: number, centerLon: number, radiusM: number) => {
+  const putConfig = async (path: string, body: unknown, failure: string) => {
     if (busyRef.current || !connected) return false;
     busyRef.current = true;
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(`${API}/api/swarm/geofence`, {
+      const response = await fetch(`${API}/api/swarm/${path}`, {
         method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ center_lat: centerLat, center_lon: centerLon, radius_m: radiusM }),
+        body: JSON.stringify(body),
       });
       const value = await response.json();
       if (!response.ok) throw new Error(typeof value.detail === "string" ? value.detail : JSON.stringify(value.detail));
       setState(value as DispatchState);
       return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Geofence update failed");
+      setError(e instanceof Error ? e.message : failure);
+      return false;
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  };
+  const updateGeofence = (centerLat: number, centerLon: number, radiusM: number, clearPlan = false) =>
+    putConfig("geofence", { center_lat: centerLat, center_lon: centerLon, radius_m: radiusM, ...(clearPlan ? { clear_plan: true } : {}) },
+      "Geofence update failed");
+  const updateSafety = (limits: SwarmSafetyLimits) => putConfig("safety", limits, "Safety update failed");
+  // Kosongkan WP: clear the local draft and, if the server holds a plan, drop it too.
+  // Does not need the copter links (only a connected ARMED copter blocks it server-side).
+  const canClear = !busy && !state?.busy && Boolean(!state || EDITABLE.includes(state.phase))
+    && !state?.drones.some(d => d.connected && d.armed)
+    && (draft.length > 0 || (state?.plan.waypoints?.length ?? 0) > 0);
+  const clearAll = async () => {
+    if (!canClear || busyRef.current) return false;
+    if (!state?.plan.mission_id) {
+      dirtyRef.current = false;
+      setDirty(false);
+      applyDraft([]);
+      sessionStorage.removeItem(CACHE);
+      return true;
+    }
+    busyRef.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`${API}/api/swarm/missions`, {
+        method: "DELETE", headers: { Authorization: `Bearer ${token}` },
+      });
+      const value = await response.json();
+      if (!response.ok) throw new Error(typeof value.detail === "string" ? value.detail : JSON.stringify(value.detail));
+      setState(value as DispatchState);
+      dirtyRef.current = false;
+      setDirty(false);
+      applyDraft([]);
+      sessionStorage.removeItem(CACHE);
+      return true;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal mengosongkan waypoint");
       return false;
     } finally {
       busyRef.current = false;
@@ -199,8 +266,8 @@ export function SwarmMissionProvider({ children }: { children: ReactNode }) {
   const viewingLive = Boolean(state && (state.edit_locked || !EDITABLE.includes(state.phase)));
   return <Context.Provider value={{ state, draft: viewingLive ? state?.plan.waypoints ?? [] : draft,
     dirty: viewingLive ? false : dirty, connected, locked, canAdd, busy, error, altitude,
-    selected, token, setToken, setAltitude, select, edit, add, operate, updateGeofence,
-    geoDraft, setGeoDraft, geoPicking, setGeoPicking, reload }}>{children}</Context.Provider>;
+    selected, token, setToken, setAltitude, select, edit, add, operate, updateGeofence, updateSafety,
+    reload, canClear, clearAll }}>{children}</Context.Provider>;
 }
 
 export function useSwarmMission() {

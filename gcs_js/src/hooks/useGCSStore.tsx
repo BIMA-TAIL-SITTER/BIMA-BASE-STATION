@@ -56,8 +56,26 @@ const DEFAULT_METRICS: MetricConfig[] = [
   { id: "home_dist", telemetryKey: "home_distance_m", label: "HOME DIST", format: "distance" },
 ];
 
+// Fixed-wing slots show ASPD / ALT AGL / VSPD in their primary strip, so the rail
+// starts with the rest of what a plane is flown by.
+const FIXED_WING_DEFAULT_METRICS: MetricConfig[] = [
+  { id: "gspd", telemetryKey: "ground_speed_ms", label: "GSPD", format: "number", decimals: 1, suffix: " m/s" },
+  { id: "alt_msl", telemetryKey: "altitude_m", label: "ALT MSL", format: "number", decimals: 1, suffix: " m" },
+  { id: "roll", telemetryKey: "roll_deg", label: "ROLL", format: "degrees" },
+  { id: "pitch", telemetryKey: "pitch_deg", label: "PITCH", format: "degrees" },
+  { id: "wp_dist", telemetryKey: "distance_to_wp_m", label: "WP DIST", format: "distance", accent: true },
+  { id: "home_dist", telemetryKey: "home_distance_m", label: "HOME DIST", format: "distance" },
+  { id: "sat", telemetryKey: "satellites_visible", label: "SAT", format: "number", decimals: 0 },
+  { id: "hdop", telemetryKey: "hdop", label: "HDOP", format: "number", decimals: 2 },
+];
+
 function createDefaultMetricsState(): UAVRecord<MetricConfig[]> {
-  return { 1: [...DEFAULT_METRICS], 2: [...DEFAULT_METRICS], 3: [...DEFAULT_METRICS], 4: [...DEFAULT_METRICS] };
+  return {
+    1: [...FIXED_WING_DEFAULT_METRICS],
+    2: [...FIXED_WING_DEFAULT_METRICS],
+    3: [...DEFAULT_METRICS],
+    4: [...DEFAULT_METRICS],
+  };
 }
 
 export function GCSProvider({ children }: { children: ReactNode }) {

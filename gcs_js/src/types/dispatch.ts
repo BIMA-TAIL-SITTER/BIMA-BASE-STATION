@@ -49,6 +49,21 @@ export interface SwarmSafety {
   apf: Record<string, number>;
 }
 
+export const APF_KEYS = [
+  "d_influence", "k_att", "k_rep", "max_lateral_offset_m", "tick_rate_hz",
+  "hysteresis_enter_m", "hysteresis_exit_m", "prediction_horizon",
+] as const;
+
+/** Body of PUT /api/swarm/safety; omitted fields keep their server value. */
+export interface SwarmSafetyLimits {
+  min_alt_m?: number;
+  max_alt_m?: number;
+  takeoff_alt_m?: number;
+  min_battery_pct?: number;
+  min_separation_m?: number;
+  apf?: Partial<Record<(typeof APF_KEYS)[number], number>>;
+}
+
 export interface DispatchPlan {
   mission_id: string;
   version: number;

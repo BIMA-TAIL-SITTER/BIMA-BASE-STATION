@@ -33,6 +33,7 @@ test("dashboard mount, effect replay and return from swarm never request a MAVLi
     "@/config/agents": { UAV_IDS: [1, 2, 3, 4] },
     "@/hooks/useGCSStore": { useGCSStore: () => store },
     "@/hooks/useWebSocket": { useWebSocket() {} },
+    "@/hooks/useReplay": { useReplay: () => ({ active: false, frame: null }) },
   };
   const source = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
   const { outputText } = ts.transpileModule(source, {
@@ -53,7 +54,7 @@ test("dashboard mount, effect replay and return from swarm never request a MAVLi
       setTimeout(callback) { timers.add(callback); return callback; },
       clearTimeout(callback) { timers.delete(callback); },
     },
-    document: { body: { style: { removeProperty() {} } } },
+    document: { body: { style: { removeProperty() {} } }, getElementById: () => null },
     fetch: async (url, options) => {
       requests.push({ url, method: options?.method ?? "GET" });
       return { ok: true, json: async () => store.config };

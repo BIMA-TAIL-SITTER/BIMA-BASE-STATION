@@ -3,18 +3,24 @@ import json
 import logging
 import threading
 import time
-from typing import Optional
+from typing import Callable, Optional
 
 logger = logging.getLogger(__name__)
 
 class UdpTelemetryReceiver:
-    def __init__(self, host: str = "0.0.0.0", port: int = 5005):
+    def __init__(self, host: str = "0.0.0.0", port: int = 5005,
+                 on_waypoint_trigger: Optional[Callable[[bytes], bytes]] = None):
         self._host = host
         self._port = port
+        # Returns the ACK datagram; it must leave from this socket because the sender's
+        # UDP socket is connected to this exact host:port.
+        self._on_waypoint_trigger = on_waypoint_trigger
         self._sock: Optional[socket.socket] = None
         self._thread: Optional[threading.Thread] = None
         self._running = threading.Event()
         self._latest_data = {}
+        # Any valid JSON datagram (telemetry or trigger) proves the companion link is up.
+        self._last_packet_at = 0.0
         self._lock = threading.Lock()
 
     def start(self):
@@ -57,7 +63,14 @@ class UdpTelemetryReceiver:
                 
                 json_str = data.decode("utf-8")
                 parsed = json.loads(json_str)
-                
+                self._last_packet_at = time.time()
+                if isinstance(parsed, dict) and parsed.get("type") == "waypoint_trigger":
+                    self._handle_waypoint_trigger(data, addr)
+                    continue
+                if isinstance(parsed, dict) and parsed.get("type") == "fw_heartbeat":
+                    # Link proof only: keep it out of the per-frame video telemetry.
+                    continue
+
                 with self._lock:
                     self._latest_data = parsed
                     self._latest_data["_received_at"] = time.time()
@@ -66,11 +79,36 @@ class UdpTelemetryReceiver:
                 continue
             except json.JSONDecodeError:
                 logger.debug("Failed to decode telemetry JSON")
+            except ConnectionResetError:
+                # Windows surfaces ICMP port-unreachable for an ACK whose sender already
+                # gave up; the socket is still usable.
+                continue
             except OSError:
                 break
             except Exception as e:
                 logger.debug("UDP Telemetry error: %s", e)
         logger.debug("UDP Telemetry loop exited")
+
+    def _handle_waypoint_trigger(self, data: bytes, addr) -> None:
+        # No ACK on rejection: the sender keeps the event pending and retries.
+        if self._on_waypoint_trigger is None:
+            logger.warning("Waypoint trigger on JSON port %d ignored: no handler", self._port)
+            return
+        try:
+            ack = self._on_waypoint_trigger(data)
+        except Exception as e:
+            logger.warning("Waypoint trigger on JSON port %d rejected: %s", self._port, e)
+            return
+        self._sock.sendto(ack, addr)
+
+    @property
+    def listening(self) -> bool:
+        return self._running.is_set()
+
+    @property
+    def last_packet_at(self) -> float:
+        """Unix time of the last valid JSON datagram, 0 if none yet."""
+        return self._last_packet_at
 
     @property
     def latest_data(self) -> dict:

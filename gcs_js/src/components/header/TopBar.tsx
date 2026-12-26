@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useGCSStore } from "@/hooks/useGCSStore";
 import { HeaderLoggingControl } from "@/components/control/HeaderLoggingControl";
+import { ReplayHeaderControls } from "@/components/replay/ReplayControls";
 
 
 
@@ -30,6 +31,13 @@ export default function TopBar() {
           aria-current={pathname === "/mission" ? "page" : undefined}
         >
           Mission
+        </Link>
+        <Link
+          href="/swarm-config"
+          className={pathname === "/swarm-config" ? "is-active" : ""}
+          aria-current={pathname === "/swarm-config" ? "page" : undefined}
+        >
+          Swarm Config
         </Link>
         <Link
           href="/params"
@@ -62,6 +70,7 @@ export default function TopBar() {
       </nav>
 
       <div className="header-info">
+        <ReplayHeaderControls />
         <HeaderLoggingControl />
 
         <div>

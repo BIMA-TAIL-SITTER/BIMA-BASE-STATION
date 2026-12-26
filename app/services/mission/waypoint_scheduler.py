@@ -14,13 +14,18 @@ import math
 import time
 import uuid
 
+import numpy as np
+
 from mission_scripts.swarm_protocol import SLOTS, digest, distance_m, health_errors, safety_hash, valid_position, validate_append, validate_plan, validate_safety, validate_target
 from app.services.mission.dispatch_store import MissionStore
 from app.services.mission.route_planner import solve as plan_routes
+from app.services.mission.route_separation import segment_distance
+from app.services.mission.survey_generator import latlon_to_enu
 
 logger = logging.getLogger(__name__)
 ACTIVE_TASKS = {"ASSIGNED", "ACKED", "EN_ROUTE", "HELD", "UNKNOWN"}
 EDITABLE = {"DRAFT", "UPLOADED", "PARTIAL", "FAILED_UPLOAD", "COMPLETED", "ABORTED"}
+LIMIT_KEYS = ("min_alt_m", "max_alt_m", "takeoff_alt_m", "min_battery_pct", "min_separation_m")
 
 
 class MissionConflict(ValueError):
@@ -49,10 +54,14 @@ class WaypointScheduler:
                                "tick_rate_hz": settings.APF_TICK_RATE_HZ,
                                "hysteresis_enter_m": settings.APF_ENTER_M, "hysteresis_exit_m": settings.APF_EXIT_M,
                                "prediction_horizon": settings.APF_PREDICTION_HORIZON_S}}
-        # Operator-set geofence (center + radius) persists in the store and overrides the .env defaults.
+        # Operator-set geofence and limits persist in the store and override the .env defaults.
         override = self.store.load_config("geofence")
         if override:
             self.safety.update({k: override[k] for k in ("center_lat", "center_lon", "radius_m") if k in override})
+        limits = self.store.load_config("safety")
+        if limits:
+            self.safety.update({k: limits[k] for k in LIMIT_KEYS if k in limits})
+            self.safety["apf"] = dict(self.safety["apf"], **limits.get("apf", {}))
         self.state = self.store.load() or {"phase": "DRAFT", "plan": {}, "tasks": [], "upload": {}, "commands": {}, "error": ""}
         if self.state["phase"] == "UPLOADING" and not self.state.get("flight_started"):
             self.state["phase"] = "PARTIAL"
@@ -74,25 +83,78 @@ class WaypointScheduler:
         except (TypeError, ValueError):
             return None  # geofence not configured yet; companions cannot reconcile
 
-    async def update_geofence(self, center_lat, center_lon, radius_m):
+    def _apply_safety(self, candidate, label):
+        """Validate and adopt a changed safety config; caller holds the lock."""
+        if self.state["phase"] not in EDITABLE or self.legacy_busy():
+            raise MissionConflict(f"{label} hanya bisa diubah saat draft/idle, bukan selama operasi misi")
+        if any(self.link.snapshot(s).get("armed") for s in SLOTS):
+            raise MissionConflict(f"Kedua UAV harus DISARMED sebelum mengubah {label.lower()}")
+        if candidate["center_lat"] is None or candidate["center_lon"] is None:
+            # Limits may be set before the site geofence; validate them against a placeholder center.
+            validate_safety(dict(candidate, center_lat=0.0, center_lon=0.0))
+        else:
+            validate_safety(candidate)
+        for wp in self.state["plan"].get("waypoints", []):
+            if (candidate["center_lat"] is not None and candidate["center_lon"] is not None
+                    and distance_m(wp["lat"], wp["lon"], candidate["center_lat"], candidate["center_lon"]) > candidate["radius_m"]):
+                raise MissionConflict("Waypoint yang sudah ada berada di luar geofence baru; hapus atau perbesar radius")
+            if not candidate["min_alt_m"] <= wp["alt_m"] <= candidate["max_alt_m"]:
+                raise MissionConflict("Altitude waypoint yang sudah ada di luar batas altitude baru")
+        self.safety = candidate
+        # A changed config changes the base-station safety hash, so any prior upload must be re-synced.
+        if self.state["upload"]:
+            self.state["upload"] = {str(s): "UNKNOWN" for s in SLOTS}
+            if self.state["phase"] == "UPLOADED":
+                self.state["phase"] = "PARTIAL"
+
+    async def update_geofence(self, center_lat, center_lon, radius_m, clear_plan=False):
+        """Move/resize the site geofence. clear_plan drops an idle plan whose waypoints would
+        fall outside it; without it such a plan blocks the change (moving to a new site)."""
+        async with self.lock:
+            candidate = dict(self.safety, center_lat=center_lat, center_lon=center_lon, radius_m=radius_m)
+            cleared = False
+            if clear_plan and self.state["plan"].get("waypoints"):
+                # Same guards as replacing a plan, checked before the plan is dropped.
+                if self.state["phase"] not in EDITABLE or self.legacy_busy():
+                    raise MissionConflict("Geofence hanya bisa diubah saat draft/idle, bukan selama operasi misi")
+                if self.state.get("flight_started") and not self.confirmed_disarmed():
+                    raise MissionConflict("Konfirmasi DISARMED live dari kedua copter dibutuhkan sebelum menghapus misi yang sudah terbang")
+                previous = self.state
+                self.state = {"phase": "DRAFT", "plan": {}, "tasks": [], "upload": {}, "commands": {}, "error": ""}
+                try:
+                    self._apply_safety(candidate, "Geofence")
+                except Exception:
+                    self.state = previous
+                    raise
+                cleared = True
+            else:
+                self._apply_safety(candidate, "Geofence")
+            self.store.save_config("geofence", {"center_lat": center_lat, "center_lon": center_lon, "radius_m": radius_m})
+            self.save("GEOFENCE_UPDATED", center_lat=center_lat, center_lon=center_lon, radius_m=radius_m, plan_cleared=cleared)
+            return self.snapshot()
+
+    async def clear_plan(self):
+        """Drop an idle plan (Kosongkan WP). Works without copter links: a disconnected
+        copter cannot be commanded anyway, so only a *connected* armed copter blocks it."""
         async with self.lock:
             if self.state["phase"] not in EDITABLE or self.legacy_busy():
-                raise MissionConflict("Geofence hanya bisa diubah saat draft/idle, bukan selama operasi misi")
-            if any(self.link.snapshot(s).get("armed") for s in SLOTS):
-                raise MissionConflict("Kedua UAV harus DISARMED sebelum mengubah geofence")
-            candidate = dict(self.safety, center_lat=center_lat, center_lon=center_lon, radius_m=radius_m)
-            validate_safety(candidate)
-            for wp in self.state["plan"].get("waypoints", []):
-                if distance_m(wp["lat"], wp["lon"], center_lat, center_lon) > radius_m:
-                    raise MissionConflict("Waypoint yang sudah ada berada di luar geofence baru; hapus atau perbesar radius")
-            self.safety = candidate
-            self.store.save_config("geofence", {"center_lat": center_lat, "center_lon": center_lon, "radius_m": radius_m})
-            # A changed geofence changes the base-station safety hash, so any prior upload must be re-synced.
-            if self.state["upload"]:
-                self.state["upload"] = {str(s): "UNKNOWN" for s in SLOTS}
-                if self.state["phase"] == "UPLOADED":
-                    self.state["phase"] = "PARTIAL"
-            self.save("GEOFENCE_UPDATED", center_lat=center_lat, center_lon=center_lon, radius_m=radius_m)
+                raise MissionConflict("Waypoint hanya bisa dikosongkan saat draft/idle, bukan selama operasi misi")
+            for slot in SLOTS:
+                drone = self.link.snapshot(slot)
+                if drone.get("connected") and drone.get("armed"):
+                    raise MissionConflict(f"UAV-{slot} masih ARMED; disarm dulu sebelum mengosongkan waypoint")
+            self.state = {"phase": "DRAFT", "plan": {}, "tasks": [], "upload": {}, "commands": {}, "error": ""}
+            self.save("PLAN_CLEARED")
+            return self.snapshot()
+
+    async def update_limits(self, limits, apf=None):
+        """Change altitude/battery/separation limits and APF tuning (partial update)."""
+        async with self.lock:
+            candidate = dict(self.safety, **{k: float(v) for k, v in limits.items() if k in LIMIT_KEYS})
+            candidate["apf"] = dict(self.safety["apf"], **{k: float(v) for k, v in (apf or {}).items()})
+            self._apply_safety(candidate, "Parameter safety")
+            self.store.save_config("safety", dict({k: candidate[k] for k in LIMIT_KEYS}, apf=candidate["apf"]))
+            self.save("SAFETY_UPDATED", **{k: candidate[k] for k in LIMIT_KEYS})
             return self.snapshot()
 
     def config_errors(self):
@@ -205,6 +267,41 @@ class WaypointScheduler:
             self.state = {"phase": "DRAFT", "plan": plan, "tasks": [dict(w, status="PENDING", owner_drone_id=None,
                           assignment_version=0) for w in plan["waypoints"]], "upload": {}, "commands": {}, "error": ""}
             self.save("PLAN_VALIDATED", plan=copy.deepcopy(plan))
+        return self.snapshot()
+
+    async def relink(self, slot, endpoint, confirm_grounded=False):
+        """Point a disconnected companion's link at a new address without touching the plan.
+
+        A flown mission stays locked until both copters confirm disarmed over the live link;
+        if the stored endpoint is wrong (e.g. real Pi vs SITL) that link can never come up.
+        RECOVERY_REQUIRED can only be re-pointed after an explicit grounded/disarmed
+        confirmation, and the companion being re-pointed must be disconnected.
+        Endpoints are not part of the wire plan, so the plan hash is unchanged.
+        """
+        self.require_mutation()
+        async with self.lock:
+            recovering = self.state["phase"] == "RECOVERY_REQUIRED"
+            if recovering and not confirm_grounded:
+                raise MissionConflict("Recovery relink requires explicit grounded/disarmed confirmation")
+            if self.state["phase"] not in EDITABLE and not recovering:
+                raise MissionConflict("Endpoint change requires a mission that is not in flight")
+            if recovering:
+                if not self.state.get("flight_started"):
+                    raise MissionConflict("Grounded recovery is only available for a flown mission")
+            if self.link.snapshot(slot).get("connected"):
+                raise MissionConflict(f"UAV-{slot} companion is connected; replace the plan instead")
+            endpoints = {str(s): e for s, e in self.state["plan"]["endpoints"].items()}
+            if endpoints.get(str(peer_of(slot))) == endpoint:
+                raise MissionConflict("Companions must have distinct UDP endpoints")
+            endpoints[str(slot)] = dict(endpoint)
+            self.state["plan"] = dict(self.state["plan"], endpoints=endpoints)
+            self.link.configure(endpoints)
+            self.save(
+                "ENDPOINT_RELINKED",
+                drone_id=slot,
+                endpoint=dict(endpoint),
+                recovery_grounded_confirmation=bool(recovering and confirm_grounded),
+            )
         return self.snapshot()
 
     def require_version(self, mission_id, version):
@@ -441,39 +538,56 @@ class WaypointScheduler:
             reasons.append("target within minimum separation of the peer's claimed waypoint")
         if peer.get("lat") is not None and distance_m(waypoint["lat"], waypoint["lon"], peer["lat"], peer["lon"]) < self.safety["min_separation_m"]:
             reasons.append("target within minimum separation of the peer's position")
+        if self.leg_conflict(slot, waypoint):
+            reasons.append("leg would cross or come too close to the peer's current leg")
         return reasons
 
-    def planner_params(self, offsets):
+    def leg_conflict(self, slot, waypoint):
+        """No-crossing rule at dispatch time: this UAV's new leg against the peer's remaining
+        leg (or its position when idle). Catches what drifted from the plan."""
+        state, peer = self.link.snapshot(slot), self.link.snapshot(peer_of(slot))
+        if not all(valid_position(d.get("lat"), d.get("lon")) for d in (state, peer)):
+            return False  # errors() already blocks dispatch without a position
+        target = self.active_task(peer_of(slot)) or peer
+        a, b, c, d = (latlon_to_enu(p["lat"], p["lon"], state["lat"], state["lon"])
+                      for p in (state, waypoint, peer, target))
+        distance = segment_distance(*(np.array(p) for p in (a, b, c, d)))
+        return distance < self.safety["min_separation_m"]
+
+    def planner_params(self, offsets, position_now=None):
         s = self.settings
         return dict(v_cruise_mps=s.SWARM_PLANNER_V_CRUISE_MPS, t_accel_s=s.SWARM_PLANNER_T_ACCEL_S,
                     yaw_rate_dps=s.SWARM_PLANNER_YAW_RATE_DPS or None, dwell_s=s.SWARM_PLANNER_DWELL_S,
                     wind_speed_mps=s.SWARM_PLANNER_WIND_SPEED_MPS, wind_from_deg=s.SWARM_PLANNER_WIND_FROM_DEG,
                     cpsat_time_limit_s=s.SWARM_PLANNER_TIME_LIMIT_S,
-                    routing_time_limit_s=s.SWARM_PLANNER_TIME_LIMIT_S, start_offset_s=offsets)
+                    routing_time_limit_s=s.SWARM_PLANNER_TIME_LIMIT_S, start_offset_s=offsets,
+                    min_separation_m=self.safety["min_separation_m"], position_now=position_now)
 
     def route_inputs(self, airborne):
         """PENDING waypoints plus, per UAV, where and after how long it is next free: a busy
         UAV from its current target once it gets there, a grounded one from its takeoff point."""
         s = self.settings
         pending = [t for t in self.state["tasks"] if t["status"] == "PENDING"]
-        starts, offsets = [], []
+        starts, offsets, now = [], [], []
         for slot in SLOTS:
             drone, active = self.link.snapshot(slot), self.active_task(slot)
             if active:
                 remaining = math.hypot(distance_m(drone["lat"], drone["lon"], active["lat"], active["lon"]),
                                        drone["alt_m"] - active["alt_m"])
                 starts.append((active["lat"], active["lon"], active["alt_m"]))
+                now.append((drone["lat"], drone["lon"], drone["alt_m"]))
                 offsets.append(remaining / s.SWARM_PLANNER_V_CRUISE_MPS + s.SWARM_PLANNER_T_ACCEL_S
                                + s.SWARM_PLANNER_DWELL_S)
             else:
                 starts.append((drone["lat"], drone["lon"], drone["alt_m"] if airborne else self.safety["takeoff_alt_m"]))
                 offsets.append(0.0)
-        return pending, starts, offsets
+                now.append(None)
+        return pending, starts, offsets, now
 
-    async def solve_routes(self, pending, starts, offsets):
+    async def solve_routes(self, pending, starts, offsets, position_now=None):
         # The solver can take seconds; a worker thread keeps heartbeats and ticks running.
         coords = [(t["lat"], t["lon"], t["alt_m"]) for t in pending]
-        result = await asyncio.to_thread(plan_routes, coords, starts, self.planner_params(offsets))
+        result = await asyncio.to_thread(plan_routes, coords, starts, self.planner_params(offsets, position_now))
         return result, [t["task_id"] for t in pending]
 
     async def plan_route(self, airborne):

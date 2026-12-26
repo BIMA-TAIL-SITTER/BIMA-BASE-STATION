@@ -87,6 +87,18 @@ class CompanionTests(unittest.TestCase):
         deliver(engine, request(engine, "TASK_ASSIGN", ident, task_id="wp-2", assignment_version=1,
                                 owner_drone_id=engine.slot, target=plan()["waypoints"][1]))
 
+    def test_restarted_base_station_takes_over_silent_session_despite_long_failsafe(self):
+        # SITL configs set gcs_heartbeat_timeout=9999; that must not lock out a restarted backend.
+        self.engine.config["gcs_heartbeat_timeout"] = 9999
+        hello = lambda session: dict(protocol=1, kind="HELLO", session_id=session, drone_id=3)
+        deliver(self.engine, hello("restarted-backend"))
+        self.assertEqual(self.engine.session, "test-session")  # current session still live
+
+        self.engine.last_gcs = time.monotonic() - 3.5
+        deliver(self.engine, hello("restarted-backend"))
+        self.assertEqual(self.engine.session, "restarted-backend")
+        self.assertEqual(self.engine.phase, "IDLE")  # disarmed: no hold on takeover
+
     def test_plan_resync_rearms_the_task_ledger_for_a_repeat_run(self):
         sync(self.engine)
         self.engine.phase = "AVAILABLE"

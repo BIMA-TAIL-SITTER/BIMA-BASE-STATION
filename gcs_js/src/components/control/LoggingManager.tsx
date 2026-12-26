@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useReplay } from "@/hooks/useReplay";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -48,6 +50,9 @@ export function LoggingManager() {
   const [detailData, setDetailData] = useState<Record<string, unknown>[] | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [replayingId, setReplayingId] = useState<string | null>(null);
+  const replay = useReplay();
+  const router = useRouter();
 
   const fetchSessions = useCallback(async () => {
     try {
@@ -104,14 +109,25 @@ export function LoggingManager() {
   }, [fetchSessions]);
 
   const handleExportCSV = useCallback((sessionId: string) => {
-    const url = `${API_BASE}/api/logging/sessions/${sessionId}/csv`;
+    const url = `${API_BASE}/api/logging/sessions/${sessionId}/export`;
     const a = document.createElement("a");
     a.href = url;
-    a.download = `logging_${sessionId}.csv`;
+    a.download = `logging_${sessionId}.zip`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
   }, []);
+
+  const handleReplay = useCallback(async (session: LoggingSession) => {
+    setReplayingId(session.id);
+    try {
+      if (await replay.start(session.id, session.name)) {
+        router.push("/");
+      }
+    } finally {
+      setReplayingId(null);
+    }
+  }, [replay, router]);
 
   // Collect all data keys for detail table
   const detailKeys: string[] = [];
@@ -149,6 +165,15 @@ export function LoggingManager() {
           </div>
         </div>
       </div>
+
+      {replay.error && (
+        <div className="logging-replay-error" role="alert">
+          <span>
+            Replay <code>{replay.sessionId}</code> gagal: {replay.error}
+          </span>
+          <button type="button" onClick={replay.stop} aria-label="Tutup pesan">✕</button>
+        </div>
+      )}
 
       {loading ? (
         <div className="logging-page__loading">
@@ -236,6 +261,19 @@ export function LoggingManager() {
                           <path d="M3 10v3h10v-3" />
                           <path d="M8 2v8" />
                           <path d="M5 7l3 3 3-3" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        className="logging-action-btn logging-action-btn--replay"
+                        onClick={() => handleReplay(session)}
+                        title="Replay di dashboard"
+                        disabled={isActive || replayingId === session.id}
+                      >
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9" />
+                          <path d="M2.5 2.5v2.5H5" />
+                          <path d="M6.75 5.75v4.5L10.5 8z" fill="currentColor" />
                         </svg>
                       </button>
                       <button

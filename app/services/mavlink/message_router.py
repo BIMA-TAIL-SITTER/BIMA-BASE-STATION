@@ -150,12 +150,27 @@ class MavlinkMessageRouter:
                     continue
 
                 received = 0
-                while self._running and received < 100:
-                    message = connection.recv_msg()
-                    if message is None:
-                        break
-                    received += 1
-                    await self.dispatch(slot, message)
+                try:
+                    while self._running and received < 100:
+                        message = connection.recv_msg()
+                        if message is None:
+                            break
+                        received += 1
+                        await self.dispatch(slot, message)
+                except asyncio.CancelledError:
+                    raise
+                except (ConnectionResetError, OSError) as exc:
+                    # Windows raises WinError 10054 on UDP sockets when the remote
+                    # sends ICMP port-unreachable (e.g. MAVProxy restarted). The
+                    # socket is still usable, so keep the loop alive instead of
+                    # dying and freezing this slot's telemetry forever.
+                    logger.warning("MAVLink recv error on slot %d (continuing): %s", slot, exc)
+                    await asyncio.sleep(0.2)
+                    continue
+                except Exception:
+                    logger.exception("MAVLink dispatch error on slot %d (continuing)", slot)
+                    await asyncio.sleep(0.05)
+                    continue
 
                 await asyncio.sleep(0 if received else 0.01)
         except asyncio.CancelledError:

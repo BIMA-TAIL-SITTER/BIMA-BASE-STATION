@@ -48,8 +48,33 @@ class AppendWaypoints(BaseModel):
     waypoints: list[Waypoint] = Field(min_length=1, max_length=200)
 
 
+class ApfTuning(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    d_influence: float | None = Field(default=None, gt=0, le=500)
+    k_att: float | None = Field(default=None, gt=0, le=1000)
+    k_rep: float | None = Field(default=None, gt=0, le=100000)
+    max_lateral_offset_m: float | None = Field(default=None, gt=0, le=200)
+    tick_rate_hz: float | None = Field(default=None, gt=0, le=50)
+    hysteresis_enter_m: float | None = Field(default=None, gt=0, le=500)
+    hysteresis_exit_m: float | None = Field(default=None, gt=0, le=500)
+    prediction_horizon: float | None = Field(default=None, gt=0, le=60)
+
+
+class SafetyLimitsUpdate(BaseModel):
+    """Partial update; omitted fields keep their current value."""
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    min_alt_m: float | None = Field(default=None, gt=0, le=500)
+    max_alt_m: float | None = Field(default=None, gt=0, le=500)
+    takeoff_alt_m: float | None = Field(default=None, gt=0, le=500)
+    min_battery_pct: float | None = Field(default=None, gt=0, le=100)
+    min_separation_m: float | None = Field(default=None, gt=0, le=500)
+    apf: ApfTuning | None = None
+
+
 class GeofenceUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     center_lat: float = Field(ge=-90, le=90)
     center_lon: float = Field(ge=-180, le=180)
     radius_m: float = Field(gt=0, le=10000)
+    # Operator confirmed dropping an idle plan whose waypoints fall outside the new geofence.
+    clear_plan: bool = False

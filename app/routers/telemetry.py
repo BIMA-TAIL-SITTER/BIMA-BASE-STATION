@@ -7,8 +7,9 @@ telemetry_generator_instance and ws_manager_instance are injected by main.py.
 """
 
 import logging
+from typing import Literal, Optional
 
-from fastapi import APIRouter, Path, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, HTTPException, Path, Query, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
@@ -19,6 +20,7 @@ router = APIRouter(prefix="/ws", tags=["telemetry"])
 telemetry_generator_instance = None
 ws_manager_instance = None
 mission_manager_instance = None
+waypoint_trigger_store_instance = None
 
 
 @router.websocket("/telemetry")
@@ -113,6 +115,43 @@ async def get_udp_status():
             "latest_data": telem_recv.latest_data,
         }
     return {"udp_telemetry_receivers": status}
+
+
+class JsonListenerRequest(BaseModel):
+    slot: Literal[1, 2]
+    port: Optional[int] = Field(default=None, ge=1, le=65535)
+
+
+@api_router.put("/json-listener")
+async def set_json_listener(req: JsonListenerRequest):
+    """Keep a fixed-wing's JSON port open for SENDER2 waypoint triggers; port null closes it."""
+    from app.routers.video import video_manager_instance
+    if video_manager_instance is None:
+        raise HTTPException(503, "video_manager not initialised")
+    try:
+        listening = video_manager_instance.set_json_listener(req.slot, req.port)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    if req.port and not listening:
+        raise HTTPException(409, f"JSON port {req.port} could not be opened (already in use?)")
+    return {"slot": req.slot, "port": req.port, "listening": listening}
+
+
+@api_router.get("/fw-companions")
+async def get_fw_companions():
+    """Link state of each fixed-wing companion, judged by datagrams on its registered JSON port."""
+    from app.routers.video import video_manager_instance
+    if video_manager_instance is None:
+        raise HTTPException(503, "video_manager not initialised")
+    return {"companions": video_manager_instance.fw_companion_links()}
+
+
+@api_router.get("/waypoint-triggers")
+async def get_waypoint_triggers(slot: Optional[int] = Query(default=None, ge=1, le=2)):
+    """Waypoint triggers received from fixed-wings, oldest first."""
+    if waypoint_trigger_store_instance is None:
+        raise HTTPException(503, "waypoint trigger store not initialised")
+    return {"events": waypoint_trigger_store_instance.events(slot)}
 
 
 @api_router.get("/mission/{slot}")

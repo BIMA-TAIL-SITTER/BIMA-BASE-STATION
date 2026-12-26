@@ -45,6 +45,7 @@ class MultiStreamManager:
         self,
         ws_manager: WebSocketManager,
         fps_limit: int = 30,
+        waypoint_triggers=None,
     ) -> None:
         self._ws = ws_manager
         self._fps_limit = max(1, fps_limit)
@@ -58,7 +59,10 @@ class MultiStreamManager:
         
         self._telemetry_receivers = {} # Dict[int, UdpTelemetryReceiver]
         self._video_to_telemetry = {}  # video_port -> json_port
-        
+        # Fixed-wing slot -> json_port kept open for waypoint triggers, viewers or not.
+        self._json_listeners: dict[int, int] = {}
+        self._waypoint_triggers = waypoint_triggers  # WaypointTriggerStore
+
         logger.info(
             "MultiStreamManager ready (fps_limit=%d, jpeg_quality=%d)",
             fps_limit,
@@ -67,27 +71,7 @@ class MultiStreamManager:
 
     # ─── Public ───────────────────────────────────────────────────
 
-    def ensure_stream(self, port: int, json_port: Optional[int] = None) -> None:
-        """Start once per port; later subscribers reuse the receiver and loop."""
-        if json_port:
-            self._video_to_telemetry[port] = json_port
-            if json_port not in self._telemetry_receivers:
-                logger.info("Starting new UdpTelemetryReceiver for JSON port %d", json_port)
-                from app.services.telemetry.udp_telemetry import UdpTelemetryReceiver
-                telem_recv = UdpTelemetryReceiver(host="0.0.0.0", port=json_port)
-                telem_recv.start()
-                self._telemetry_receivers[json_port] = telem_recv
 
-        if port not in self._receivers:
-            logger.info("Starting new VideoReceiver for port %d", port)
-            receiver = VideoReceiver(source="udp", host="0.0.0.0", port=port)
-            receiver.start()
-            self._receivers[port] = receiver
-            self._broadcast_counts[port] = 0
-            self._last_sent_detection_ts[port] = 0.0
-            
-            task = asyncio.create_task(self._broadcast_loop(port, receiver))
-            self._tasks[port] = task
 
     def stop_stream(self, port: int) -> None:
         """Stop the VideoReceiver and broadcast loop for the given port."""
@@ -104,11 +88,83 @@ class MultiStreamManager:
             del self._last_sent_detection_ts[port]
             
         json_port = self._video_to_telemetry.pop(port, None)
-        if json_port and json_port in self._telemetry_receivers:
-            if json_port not in self._video_to_telemetry.values():
-                logger.info("Stopping UdpTelemetryReceiver for JSON port %d", json_port)
-                self._telemetry_receivers[json_port].stop()
-                del self._telemetry_receivers[json_port]
+        if json_port:
+            self._release_json_receiver(json_port)
+
+    def set_json_listener(self, slot: int, json_port: Optional[int]) -> bool:
+        """Keep a fixed-wing's JSON port open for waypoint triggers; None closes it.
+
+        Returns whether the port is listening. Raises ValueError when another slot owns it.
+        """
+        if json_port and any(s != slot and p == json_port for s, p in self._json_listeners.items()):
+            raise ValueError(f"JSON port {json_port} is already assigned to another UAV")
+        if self._waypoint_triggers is not None:
+            # Persist the operator's choice even if the bind fails now, so a restart retries it.
+            self._waypoint_triggers.save_json_listener(slot, json_port)
+        old_port = self._json_listeners.pop(slot, None)
+        if old_port and old_port != json_port:
+            self._release_json_receiver(old_port)
+        if not json_port:
+            return False
+        self._json_listeners[slot] = json_port
+        receiver = self._ensure_json_receiver(json_port)
+        if not receiver.listening:
+            # Bind failed: forget it so the next save retries the bind.
+            del self._json_listeners[slot]
+            self._release_json_receiver(json_port)
+            return False
+        return True
+
+    def fw_companion_links(self) -> dict:
+        """Per fixed-wing slot: registered JSON port, whether it listens, age of its last datagram."""
+        now = time.time()
+        links = {}
+        for slot in (1, 2):
+            port = self._json_listeners.get(slot)
+            receiver = self._telemetry_receivers.get(port) if port else None
+            last = receiver.last_packet_at if receiver else 0.0
+            links[str(slot)] = {"port": port, "listening": bool(receiver and receiver.listening),
+                                "age_s": round(now - last, 2) if last else None}
+        return links
+
+    def restore_json_listeners(self) -> None:
+        """Reopen the fixed-wing JSON ports registered before the last restart."""
+        if self._waypoint_triggers is None:
+            return
+        for slot, json_port in self._waypoint_triggers.json_listeners().items():
+            try:
+                listening = self.set_json_listener(slot, json_port)
+            except ValueError as exc:
+                listening = False
+                logger.warning("JSON port %d for UAV %d not restored: %s", json_port, slot, exc)
+            logger.info("Restored JSON port %d for UAV %d: listening=%s", json_port, slot, listening)
+
+    def _ensure_json_receiver(self, json_port: int):
+        if json_port not in self._telemetry_receivers:
+            logger.info("Starting new UdpTelemetryReceiver for JSON port %d", json_port)
+            from app.services.telemetry.udp_telemetry import UdpTelemetryReceiver
+            telem_recv = UdpTelemetryReceiver(host="0.0.0.0", port=json_port,
+                                              on_waypoint_trigger=self._trigger_handler(json_port))
+            telem_recv.start()
+            self._telemetry_receivers[json_port] = telem_recv
+        return self._telemetry_receivers[json_port]
+
+    def _trigger_handler(self, json_port: int):
+        def handle(data: bytes) -> bytes:
+            if self._waypoint_triggers is None:
+                raise ValueError("waypoint trigger store unavailable")
+            # Runs on the receiver thread; copy before iterating.
+            slot = next((s for s, p in list(self._json_listeners.items()) if p == json_port), None)
+            return self._waypoint_triggers.handle(slot, data)
+        return handle
+
+    def _release_json_receiver(self, json_port: int) -> None:
+        if json_port not in self._telemetry_receivers:
+            return
+        if json_port in self._video_to_telemetry.values() or json_port in self._json_listeners.values():
+            return
+        logger.info("Stopping UdpTelemetryReceiver for JSON port %d", json_port)
+        self._telemetry_receivers.pop(json_port).stop()
 
     def stop_all(self) -> None:
         """Stop all streams."""
@@ -119,6 +175,7 @@ class MultiStreamManager:
             t_recv.stop()
         self._telemetry_receivers.clear()
         self._video_to_telemetry.clear()
+        self._json_listeners.clear()
 
     def get_latest_frame(self, port: int) -> Optional[np.ndarray]:
         """Return a copy of the latest decoded frame for a stream port."""

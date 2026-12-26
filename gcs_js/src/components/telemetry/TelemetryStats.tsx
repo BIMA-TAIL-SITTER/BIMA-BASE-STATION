@@ -1,30 +1,38 @@
 "use client";
-import { memo, useState } from "react";
+import { memo, useState, type CSSProperties } from "react";
 import type { TelemetryData, MavlinkStatus, MetricConfig } from "@/types/telemetry";
 import { useGCSStore } from "@/hooks/useGCSStore";
+import { UAV_AGENT_BY_ID } from "@/config/agents";
 import { AVAILABLE_METRICS } from "@/config/metrics";
 import { formatMetricValue, formatNumber } from "@/utils/telemetryFormatters";
+import { MavlinkHeader } from "./MavlinkHeader";
 import { ModeSelector, PLANE_FLIGHT_MODES } from "./ModeSelector";
 import { MetricCell } from "./CopterTelemetryPanel";
+import { AttitudeGauge } from "./AttitudeGauge";
+
+const MENU_HEIGHT = 90;
+const MENU_WIDTH = 140;
 
 interface TelemetryStatsProps {
   telemetry: TelemetryData | null;
   mavlinkStatus: MavlinkStatus;
   panelId: 1 | 2;
-  /** UDP target detection data */
-  udpTarget?: {
-    detected: boolean;
-    lat?: string;
-    lon?: string;
-    dist?: string;
-    gsd?: string;
-  };
 }
 
-function TelemetryStatsInner({ telemetry, mavlinkStatus, panelId, udpTarget }: TelemetryStatsProps) {
+/**
+ * Fixed-wing data panel. Same card as the copter panel, but the primary block
+ * carries what a plane is flown by (airspeed, altitude, climb) and the compass
+ * shows the plane icon.
+ */
+function TelemetryStatsInner({ telemetry, mavlinkStatus, panelId }: TelemetryStatsProps) {
   const t = telemetry;
+  const agent = UAV_AGENT_BY_ID[panelId];
   const { uavMetrics, setUAVMetrics } = useGCSStore();
   const metrics = uavMetrics[panelId] || [];
+  const panelStyle = {
+    "--agent-accent": agent.color,
+    "--agent-accent-rgb": agent.colorRgb,
+  } as CSSProperties;
 
   const battery = t
     ? `${formatNumber(t.battery_voltage, 1, "V")} / ${
@@ -36,21 +44,28 @@ function TelemetryStatsInner({ telemetry, mavlinkStatus, panelId, udpTarget }: T
   const waypoint = t
     ? `${t.current_waypoint ?? "--"}/${t.total_waypoints ?? "--"}`
     : "--/--";
+  const airspeed = formatMetricValue(t?.air_speed_ms, "number", 1, " m/s");
+  const altitude = formatMetricValue(t?.relative_alt_m, "number", 1, " m");
+  const climb = formatMetricValue(t?.climb_rate_ms, "number", 1, " m/s");
 
-  const [contextMenu, setContextMenu] = useState<{ visible: boolean; x: number; y: number; index: number } | null>(null);
+  const [contextMenu, setContextMenu] = useState<{ visible: boolean; x: number; y: number; index: number; flipUp: boolean; flipLeft: boolean } | null>(null);
   const [showMetricModal, setShowMetricModal] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleContextMenu = (e: React.MouseEvent, index: number) => {
     e.preventDefault();
-    const gridRect = e.currentTarget.closest(".telem-stats-rail")?.getBoundingClientRect();
+    const gridRect = e.currentTarget.closest(".copter-metrics-grid")?.getBoundingClientRect();
     if (!gridRect) return;
-    
+    const clip = e.currentTarget.closest(".copter-telemetry-panel, .baris-pesawat-monitoring")?.getBoundingClientRect();
+
     setContextMenu({
       visible: true,
       x: e.clientX - gridRect.left,
       y: e.clientY - gridRect.top,
+      // Open upward/leftward when the click is too close to the clipping panel edge.
+      flipUp: e.clientY > (clip?.bottom ?? window.innerHeight) - MENU_HEIGHT,
+      flipLeft: e.clientX > (clip?.right ?? window.innerWidth) - MENU_WIDTH,
       index,
     });
   };
@@ -84,22 +99,30 @@ function TelemetryStatsInner({ telemetry, mavlinkStatus, panelId, udpTarget }: T
   const handleSelectMetric = (template: Omit<MetricConfig, "id">) => {
     const newMetrics = [...metrics];
     const newMetric: MetricConfig = { ...template, id: Math.random().toString(36).substring(7) };
-    
+
     if (editingIndex !== null) {
       newMetric.accent = newMetrics[editingIndex].accent;
       newMetrics[editingIndex] = newMetric;
     } else {
       newMetrics.push(newMetric);
     }
-    
+
     setUAVMetrics(panelId, newMetrics);
     setShowMetricModal(false);
   };
 
   return (
-    <div className="telem-stats" onClick={closeContextMenu}>
-      <div className="telem-stats-strip">
-        <div className="copter-primary-grid" style={{ gridColumn: "1 / -1", marginBottom: "4px", gridTemplateColumns: "repeat(3, 1fr)" }}>
+    <section
+      className="telem-panel copter-telemetry-panel fixed-wing-panel"
+      id={`telem-panel-${panelId}`}
+      style={panelStyle}
+      onClick={closeContextMenu}
+    >
+      <MavlinkHeader panelId={panelId} mavlinkStatus={mavlinkStatus} />
+
+      <div className="copter-primary-data">
+        <AttitudeGauge telemetry={t} mavlinkStatus={mavlinkStatus} />
+        <div className="copter-primary-grid">
           <ModeSelector
             panelId={panelId}
             currentMode={t?.flight_mode || "--"}
@@ -107,50 +130,36 @@ function TelemetryStatsInner({ telemetry, mavlinkStatus, panelId, udpTarget }: T
             availableModes={PLANE_FLIGHT_MODES}
           />
           <MetricCell label="BATTERY" value={battery} />
+          <MetricCell label="ASPD" value={airspeed} accent />
           <MetricCell label="WP" value={waypoint} accent />
-        </div>
-        <div 
-          className={`tgt-status-bar ${udpTarget?.detected ? "is-detected" : ""}`}
-          style={{
-            gridColumn: "1 / -1",
-            width: "100%",
-            textAlign: "center",
-            padding: "6px",
-            backgroundColor: udpTarget?.detected ? "rgba(var(--warning-rgb, 245, 166, 35), 0.15)" : "rgba(var(--bg-base-rgb, 0, 0, 0), 0.3)",
-            color: udpTarget?.detected ? "var(--warning)" : "var(--text-muted)",
-            border: `1px solid ${udpTarget?.detected ? "rgba(var(--warning-rgb, 245, 166, 35), 0.3)" : "var(--border-subtle)"}`,
-            borderRadius: "var(--radius-sm)",
-            fontWeight: 600,
-            fontSize: "10px",
-            letterSpacing: "0.05em"
-          }}
-        >
-          {udpTarget?.detected ? "TARGET DETECTED" : "NO TARGET"}
+          <MetricCell label="ALT AGL" value={altitude} />
+          <MetricCell label="VSPD" value={climb} />
         </div>
       </div>
 
-      <div className="telem-stats-rail" style={{ position: "relative" }}>
+      <div className="copter-metrics-grid" style={{ position: "relative" }}>
         {metrics.map((metric, index) => {
           const rawValue = telemetry?.[metric.telemetryKey];
           const displayValue = formatMetricValue(rawValue, metric.format, metric.decimals, metric.suffix);
           return (
             <div key={metric.id} onContextMenu={(e) => handleContextMenu(e, index)}>
-              <TelemRow label={metric.label} value={displayValue} accent={metric.accent} />
+              <MetricCell label={metric.label} value={displayValue} accent={metric.accent} />
             </div>
           );
         })}
-        
-        <TelemRow label="DIST" value={udpTarget?.dist || "--"} accent />
-        <TelemRow label="GSD" value={udpTarget?.gsd || "--"} accent />
 
-        <button className="copter-metric-add-btn" style={{ marginTop: 8 }} onClick={handleAddMetric}>
+        <button className="copter-metric-add-btn" onClick={handleAddMetric}>
           + TAMBAH DATA
         </button>
 
         {contextMenu?.visible && (
-          <div 
-            className="metric-context-menu" 
-            style={{ top: contextMenu.y, left: contextMenu.x }}
+          <div
+            className="metric-context-menu"
+            style={{
+              top: contextMenu.y,
+              left: contextMenu.x,
+              transform: `translate(${contextMenu.flipLeft ? "-100%" : "0"}, ${contextMenu.flipUp ? "-100%" : "0"})`,
+            }}
           >
             <button onClick={handleEditMetric}>Ubah Data</button>
             <button onClick={handleDeleteMetric} className="delete-opt">Hapus Data</button>
@@ -165,11 +174,11 @@ function TelemetryStatsInner({ telemetry, mavlinkStatus, panelId, udpTarget }: T
               <h3>{editingIndex !== null ? "Ubah Data Metrik" : "Tambah Data Metrik"}</h3>
               <button className="metric-modal-close" onClick={() => setShowMetricModal(false)}>✕</button>
             </div>
-            
+
             <div style={{ padding: "0 12px 12px", borderBottom: "1px solid rgba(255, 255, 255, 0.1)" }}>
-              <input 
-                type="text" 
-                placeholder="Cari metrik (e.g. ALT, BATT, YAW)..." 
+              <input
+                type="text"
+                placeholder="Cari metrik (e.g. ALT, BATT, YAW)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{
@@ -189,8 +198,8 @@ function TelemetryStatsInner({ telemetry, mavlinkStatus, panelId, udpTarget }: T
               {AVAILABLE_METRICS
                 .filter(m => m.label.toLowerCase().includes(searchQuery.toLowerCase()) || m.telemetryKey.toLowerCase().includes(searchQuery.toLowerCase()))
                 .map((template) => (
-                <button 
-                  key={template.telemetryKey} 
+                <button
+                  key={template.telemetryKey}
                   className="metric-modal-item"
                   onClick={() => handleSelectMetric(template)}
                 >
@@ -202,18 +211,7 @@ function TelemetryStatsInner({ telemetry, mavlinkStatus, panelId, udpTarget }: T
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-function TelemRow({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
-  return (
-    <div className="telem-row">
-      <span className={`telem-label ${accent ? "is-target" : ""}`}>
-        {label}
-      </span>
-      <span className="telem-input">{value}</span>
-    </div>
+    </section>
   );
 }
 

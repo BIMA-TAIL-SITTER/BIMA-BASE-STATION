@@ -78,18 +78,18 @@ async def delete_session(session_id: str):
     return {"success": True}
 
 
-@router.get("/sessions/{session_id}/csv")
-async def export_session_csv(session_id: str):
-    """Export a logging session as a downloadable CSV file."""
+@router.get("/sessions/{session_id}/export")
+async def export_session_zip(session_id: str):
+    """Export a logging session as a ZIP of telemetry, swarm and event CSVs."""
     if data_logger_instance is None:
         return PlainTextResponse("logging service not initialised", status_code=500)
-    csv_content = data_logger_instance.export_csv(session_id)
-    if csv_content is None:
+    content = data_logger_instance.export_zip(session_id)
+    if content is None:
         return PlainTextResponse("session not found or empty", status_code=404)
     return Response(
-        content=csv_content,
-        media_type="text/csv",
+        content=content,
+        media_type="application/zip",
         headers={
-            "Content-Disposition": f'attachment; filename="logging_{session_id}.csv"',
+            "Content-Disposition": f'attachment; filename="logging_{session_id}.zip"',
         },
     )

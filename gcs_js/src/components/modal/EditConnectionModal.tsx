@@ -7,6 +7,7 @@ import {
   UAV_IDS,
 } from "@/config/agents";
 import { useGCSStore } from "@/hooks/useGCSStore";
+import { setJsonListener } from "@/lib/jsonListener";
 import type { UAVId } from "@/types/telemetry";
 import UAVConnectionCardGrid, {
   type ConnectionFieldKey,
@@ -32,6 +33,8 @@ function EditConnectionDialog() {
     }
     return next;
   });
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   const handleChange = useCallback(
     (uavId: UAVId, key: ConnectionFieldKey, value: string) => {
@@ -43,7 +46,10 @@ function EditConnectionDialog() {
     [],
   );
 
-  const handleSave = useCallback(() => {
+  const handleSave = useCallback(async () => {
+    if (saving) return;
+    setSaving(true);
+    setSaveError("");
     const apiBase = window.location.origin.replace(/:\d+$/, ":8000");
 
     for (const uavId of UAV_IDS) {
@@ -74,24 +80,79 @@ function EditConnectionDialog() {
         }
       }
 
-      // POST mission config to backend for copter slots (writes mission_config.json)
-      if (!hasVideo && (values[uavId].missionUdpPort || "").trim()) {
+      // Fixed-wing JSON port receives SENDER2 waypoint triggers; an empty port closes it.
+      if (hasVideo) {
+        setJsonListener(apiBase, uavId, values[uavId].jsonPort || "").then((error) => {
+          if (error) console.error(`[edit-modal] JSON port for slot ${uavId}: ${error}`);
+        });
+      }
+    }
+
+    const relinkWarnings: string[] = [];
+    let confirmGrounded = false;
+    try {
+      // Save copter endpoints one at a time so read-modify-write updates cannot overwrite each other.
+      for (const uavId of UAV_IDS) {
+        if (UAV_AGENT_BY_ID[uavId].hasVideo) continue;
+
         const raspiIp = (values[uavId].raspiIp || "").trim();
-        if (raspiIp) {
-          fetch(`${apiBase}/api/control/mission-config`, {
+        const missionPort = (values[uavId].missionUdpPort || "").trim();
+        if (!raspiIp && !missionPort) continue;
+        if (!raspiIp || !missionPort) {
+          throw new Error(`UAV ${uavId}: RASPI IP and MISSION UDP PORT are both required.`);
+        }
+
+        const port = Number(missionPort);
+        if (!Number.isInteger(port) || port < 1 || port > 65535) {
+          throw new Error(`UAV ${uavId}: MISSION UDP PORT must be between 1 and 65535.`);
+        }
+
+        const saveEndpoint = async (groundedConfirmation: boolean) => {
+          const response = await fetch(`${apiBase}/api/control/mission-config`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               slot: uavId,
               raspi_ip: raspiIp,
-              mission_udp_port: parseInt(values[uavId].missionUdpPort.trim()) || 14560,
+              mission_udp_port: port,
+              confirm_grounded: groundedConfirmation,
             }),
-          }).catch(() => {/* ignore — best effort */});
+          });
+          const body = await response.json().catch(() => null);
+          if (!response.ok) {
+            throw new Error(body?.detail ?? `Could not save UAV ${uavId} mission connection (${response.status}).`);
+          }
+          return body;
+        };
+
+        let body = await saveEndpoint(confirmGrounded);
+        if (body?.relink?.requires_ground_confirmation && !confirmGrounded) {
+          const confirmed = window.confirm(
+            "The swarm is in recovery mode. Confirm that BOTH copters are physically landed and DISARMED. This only changes UDP endpoints and will not send flight commands. Continue?",
+          );
+          if (!confirmed) {
+            setSaveError("Settings saved, but recovery relink was cancelled. The current mission still uses its previous endpoints.");
+            return;
+          }
+          confirmGrounded = true;
+          body = await saveEndpoint(true);
+        }
+        if (body?.relink && !body.relink.success) {
+          relinkWarnings.push(`UAV ${uavId}: ${body.relink.detail}`);
         }
       }
+
+      if (relinkWarnings.length > 0) {
+        setSaveError(`Settings saved, but the active mission endpoint was not changed. ${relinkWarnings.join(" ")}`);
+        return;
+      }
+      setIsEditModalOpen(false);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Could not save mission connection settings.");
+    } finally {
+      setSaving(false);
     }
-    setIsEditModalOpen(false);
-  }, [setIsEditModalOpen, setUAVConfig, values]);
+  }, [saving, setIsEditModalOpen, setUAVConfig, values]);
 
   return (
     <div className="setup-overlay">
@@ -101,6 +162,7 @@ function EditConnectionDialog() {
           className="setup-close-button"
           aria-label="Close connection settings"
           title="Close"
+          disabled={saving}
         >
           ×
         </button>
@@ -125,17 +187,24 @@ function EditConnectionDialog() {
           <button
             onClick={() => setIsEditModalOpen(false)}
             className="setup-btn-secondary"
+            disabled={saving}
           >
             CANCEL
           </button>
-          <button className="setup-btn-primary" onClick={handleSave}>
+          <button className="setup-btn-primary" onClick={handleSave} disabled={saving}>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M5 12h14" />
               <path d="M12 5l7 7-7 7" />
             </svg>
-            SAVE &amp; RECONNECT
+            {saving ? "SAVING..." : "SAVE & RECONNECT"}
           </button>
         </div>
+
+        {saveError && (
+          <div className="setup-validation" role="alert">
+            <span>{saveError}</span>
+          </div>
+        )}
 
         <div className="setup-footer">
           <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

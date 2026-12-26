@@ -24,6 +24,7 @@ from typing import Mapping, Optional, Sequence, Union
 import numpy as np
 
 from app.services.mission.route_cost import AgentCost, build_agent_cost, wind_vector
+from app.services.mission.route_separation import SeparationRule, exhaustive, sweep
 from app.services.mission.survey_generator import latlon_to_enu
 
 EXACT = "held_karp"
@@ -64,6 +65,10 @@ class PlannerParams:
     time_resolution_s: float = 0.01        # integer tick for CP-SAT / Routing costs
     yaw_approx_neighbors: int = 4
     workers: int = 8
+    min_separation_m: float = 0.0          # > 0: paths of different UAVs may not cross or come closer
+    position_now: Optional[Sequence] = None  # per agent: current coordinate if still flying to its start, else None
+    separation_exhaustive_max_n: int = 8
+    separation_time_limit_s: float = 20.0
 
     @classmethod
     def coerce(cls, params) -> "PlannerParams":
@@ -125,10 +130,18 @@ def solve(coords, starts, params: Union[PlannerParams, Mapping, None] = None) ->
     else:
         routes = _solve_cluster(costs, waypoints, start_points, params, offsets)
         notes.append("LKH-3 unavailable; cluster-first route-second used")
+    if params.min_separation_m > 0 and m > 1:
+        rule = _separation_rule(waypoints, start_points, coords, starts, params)
+        if not rule.allows(routes):
+            unrestricted = max(o + c.route_duration(r) for c, r, o in zip(costs, routes, offsets))
+            lower_bound = unrestricted if proven else lower_bound
+            routes, proven = _solve_separated(costs, params, offsets, rule)
+            notes.append(f"no-crossing rule ({params.min_separation_m:g} m) rejected the fastest plan "
+                         f"({unrestricted:.1f} s)")
     _check_cover(routes, n)
     durations = [offset + cost.route_duration(route) for cost, route, offset in zip(costs, routes, offsets)]
     makespan = max(durations)
-    if proven:
+    if proven and lower_bound is None:
         lower_bound = makespan
     return RoutePlan(routes=routes, durations_s=durations, makespan_s=makespan, method=method,
                      proven_optimal=proven, n=n, agents=m, lower_bound_s=lower_bound,
@@ -148,6 +161,47 @@ def select_method(n: int, m: int, models_yaw: bool, params: PlannerParams) -> st
     if n <= params.routing_max_n:
         return ROUTING
     return CLUSTER
+
+
+# ── no-crossing rule ─────────────────────────────────────────────────────
+
+def _separation_rule(waypoints, start_points, coords, starts, params):
+    m = len(start_points)
+    now = list(params.position_now or [None] * m)
+    if len(now) != m:
+        raise ValueError(f"position_now needs one entry per agent ({m})")
+    # Project the current positions in the same frame as everything else.
+    extra = [p for p in now if p is not None]
+    if extra:
+        if params.coordinate_frame == "local":
+            local = _as_points(extra, "local")
+        else:
+            ref = np.vstack((_as_points(coords, "geodetic"), _as_points(starts, "geodetic")))[:, :2].mean(axis=0)
+            local = np.array([(*latlon_to_enu(lat, lon, *ref), alt)
+                              for lat, lon, alt in _as_points(extra, "geodetic")])
+    rows = iter(local if extra else [])
+    prefixes = [[] if p is None else [next(rows)] for p in now]
+    return SeparationRule(waypoints, start_points, prefixes, params.min_separation_m, params.return_to_start)
+
+
+def _solve_separated(costs, params, offsets, rule):
+    """(routes, proven_optimal) satisfying the rule; ValueError when none is found."""
+    n, m = costs[0].n, len(costs)
+    if m != 2:
+        raise ValueError("No-crossing repair supports exactly two UAVs")
+    small = n <= params.separation_exhaustive_max_n
+    if small:
+        routes = exhaustive(costs, offsets, rule)
+    else:
+        def route_one(a, side):
+            if not side:
+                return []
+            nodes = np.array(side)
+            return _route_with_ortools([costs[a]], nodes, 0.2, params, guided=False)[0]
+        routes = sweep(costs, offsets, rule, route_one, params.separation_time_limit_s)
+    if routes is None:
+        raise ValueError(f"No route plan found that keeps the UAV paths {params.min_separation_m:g} m apart without crossing")
+    return routes, small
 
 
 # ── inputs ───────────────────────────────────────────────────────────────

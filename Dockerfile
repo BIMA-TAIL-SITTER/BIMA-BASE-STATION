@@ -14,6 +14,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application code
 COPY app/ ./app/
 COPY stitching_service/ ./stitching_service/
+COPY mission_config.json ./mission_config.json
 
 # Create runtime directories
 RUN mkdir -p logs snapshots stitching_service/sessions

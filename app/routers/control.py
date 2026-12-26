@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
+import os
+import subprocess
+import sys
 from pathlib import Path as FilePath
 
 from fastapi import (
@@ -37,7 +41,8 @@ router = APIRouter(prefix="/ws/control", tags=["control"])
 api_router = APIRouter(prefix="/api/control", tags=["control"])
 
 # Path to the shared mission config file read by standalone Python scripts
-_MISSION_CONFIG_PATH = FilePath("mission_config.json")
+_MISSION_CONFIG_PATH = FilePath(__file__).resolve().parents[2] / "mission_config.json"
+_MISSION_CONFIG_LOCK = asyncio.Lock()
 dispatcher_instance = None
 
 
@@ -51,6 +56,7 @@ class MissionConfigRequest(BaseModel):
     slot: int = Field(ge=1, le=4)
     raspi_ip: str
     mission_udp_port: int = Field(ge=1, le=65535)
+    confirm_grounded: bool = False
 
 
 @api_router.get("/mission-config")
@@ -72,37 +78,61 @@ async def save_mission_config(req: MissionConfigRequest):
     This file is read by the standalone gcs_mission_client.py 
     so it picks up port changes made from the web UI Edit Connection page.
     """
-    _guard_dispatch(req.slot)
-    # Read existing config or create defaults
-    try:
-        config = json.loads(_MISSION_CONFIG_PATH.read_text(encoding="utf-8"))
-    except (FileNotFoundError, json.JSONDecodeError):
-        config = {
-            "gcs": {},
+    async with _MISSION_CONFIG_LOCK:
+        try:
+            config = json.loads(_MISSION_CONFIG_PATH.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            config = {"gcs": {}, "uavs": {}}
+        except json.JSONDecodeError as exc:
+            raise HTTPException(500, "mission_config.json is malformed; refusing to overwrite it") from exc
+
+        config["gcs"] = {
+            "raspi_ip": req.raspi_ip,
+            "mission_udp_port": req.mission_udp_port,
         }
+        config.setdefault("uavs", {})[str(req.slot)] = dict(config["gcs"])
 
-    # Update GCS section
-    config["gcs"] = {
-        "raspi_ip": req.raspi_ip,
-        "mission_udp_port": req.mission_udp_port,
-    }
-    config.setdefault("uavs", {})[str(req.slot)] = dict(config["gcs"])
+        try:
+            _MISSION_CONFIG_PATH.write_text(
+                json.dumps(config, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+        except OSError as exc:
+            logger.exception("Could not write mission_config.json")
+            raise HTTPException(500, f"Could not save mission_config.json: {exc}") from exc
 
-    # Write back
-    _MISSION_CONFIG_PATH.write_text(
-        json.dumps(config, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
+    relink = None
+    plan_exists = bool(
+        req.slot in (3, 4)
+        and dispatcher_instance
+        and dispatcher_instance.state.get("plan")
     )
+    if plan_exists:
+        from app.schemas.waypoint_dispatch import CompanionEndpoint
+
+        try:
+            endpoint = CompanionEndpoint(host=req.raspi_ip, port=req.mission_udp_port)
+            await dispatcher_instance.relink(
+                req.slot,
+                endpoint.model_dump(),
+                confirm_grounded=req.confirm_grounded,
+            )
+            relink = {"success": True}
+        except ValueError as exc:
+            relink = {"success": False, "detail": str(exc)}
+            if (
+                dispatcher_instance.state.get("phase") == "RECOVERY_REQUIRED"
+                and not req.confirm_grounded
+                and str(exc).startswith("Recovery relink requires explicit")
+            ):
+                relink["requires_ground_confirmation"] = True
+            logger.warning("Mission config saved, but UAV-%d relink was not applied: %s", req.slot, exc)
+
     logger.info(
         "Mission config updated: slot=%d ip=%s port=%d",
         req.slot, req.raspi_ip, req.mission_udp_port,
     )
-    return {"success": True, "config": config}
-
-import subprocess
-import os
-import sys
-import asyncio
+    return {"success": True, "config": config, "relink": relink}
 
 class CompanionActionRequest(BaseModel):
     ip: str

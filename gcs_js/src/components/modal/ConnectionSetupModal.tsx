@@ -7,6 +7,7 @@ import {
   UAV_IDS,
 } from "@/config/agents";
 import { useGCSStore } from "@/hooks/useGCSStore";
+import { setJsonListener } from "@/lib/jsonListener";
 import type { UAVConnectionConfig, UAVId } from "@/types/telemetry";
 import UAVConnectionCardGrid, {
   connectionFieldsFor,
@@ -128,6 +129,15 @@ export default function ConnectionSetupModal() {
       const failedSlots = validUAVs.filter((_, index) => !results[index]);
       if (failedSlots.length) {
         setValidationMsg(`Failed to connect UAV ${failedSlots.join(", ")}. Check the links and retry.`);
+        return;
+      }
+      const fixedWings = validUAVs.filter((slot) => UAV_AGENT_BY_ID[slot].hasVideo);
+      const listenerErrors = await Promise.all(
+        fixedWings.map((slot) => setJsonListener(API_BASE, slot, values[slot].jsonPort || "")),
+      );
+      const listenerFailure = listenerErrors.findIndex((error) => error !== null);
+      if (listenerFailure >= 0) {
+        setValidationMsg(`UAV ${fixedWings[listenerFailure]} JSON port: ${listenerErrors[listenerFailure]}`);
         return;
       }
       markConfigured();

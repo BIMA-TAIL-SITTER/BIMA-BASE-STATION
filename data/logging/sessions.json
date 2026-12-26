@@ -123,5 +123,131 @@
     "duration_s": 543.2,
     "data_count": 538,
     "name": "berhasil"
+  },
+  {
+    "id": "bf9cc593050b",
+    "filename": "bf9cc593050b.jsonl",
+    "start_time": "2026-10-29T08:46:12+00:00",
+    "end_time": "2026-10-29T08:46:26+00:00",
+    "duration_s": 13.2,
+    "data_count": 13,
+    "name": "no"
+  },
+  {
+    "id": "736218b69387",
+    "filename": "736218b69387.jsonl",
+    "start_time": "2026-10-29T13:25:34+00:00",
+    "end_time": "2026-10-29T13:28:54+00:00",
+    "duration_s": 200.1,
+    "data_count": 199,
+    "name": "gagal"
+  },
+  {
+    "id": "d2e113912327",
+    "filename": "d2e113912327.jsonl",
+    "start_time": "2026-10-29T13:36:56+00:00",
+    "end_time": "2026-10-29T13:40:05+00:00",
+    "duration_s": 188.8,
+    "data_count": 187,
+    "name": "yea'"
+  },
+  {
+    "id": "51ef908e703d",
+    "filename": "51ef908e703d.jsonl",
+    "start_time": "2026-10-29T13:42:01+00:00",
+    "end_time": "2026-10-29T13:48:52+00:00",
+    "duration_s": 411.3,
+    "data_count": 408,
+    "name": null
+  },
+  {
+    "id": "928e790ab645",
+    "filename": "928e790ab645.jsonl",
+    "start_time": "2026-10-29T13:53:03+00:00",
+    "end_time": "2026-10-29T13:57:57+00:00",
+    "duration_s": 294.0,
+    "data_count": 292,
+    "name": "gagal kirim wp"
+  },
+  {
+    "id": "4406ef9c4e0d",
+    "filename": "4406ef9c4e0d.jsonl",
+    "start_time": "2026-10-29T14:05:22+00:00",
+    "end_time": "2026-10-29T14:08:24+00:00",
+    "duration_s": 181.5,
+    "data_count": 180,
+    "name": "clear"
+  },
+  {
+    "id": "135ea1eee29b",
+    "filename": "135ea1eee29b.jsonl",
+    "start_time": "2026-11-06T09:14:29+00:00",
+    "end_time": "2026-11-06T09:15:45+00:00",
+    "duration_s": 76.0,
+    "data_count": 759,
+    "name": "persiapan"
+  },
+  {
+    "id": "4ccbd71ad5da",
+    "filename": "4ccbd71ad5da.jsonl",
+    "start_time": "2026-11-06T09:26:01+00:00",
+    "end_time": "2026-11-06T09:36:12+00:00",
+    "duration_s": 611.3,
+    "data_count": 6111,
+    "name": "GAGAL"
+  },
+  {
+    "id": "6ed41a56107e",
+    "filename": "6ed41a56107e.jsonl",
+    "start_time": "2026-11-18T03:07:28+00:00",
+    "end_time": "2026-11-18T03:07:33+00:00",
+    "duration_s": 5.1,
+    "data_count": 50,
+    "name": "kepencet"
+  },
+  {
+    "id": "d576a55b442c",
+    "filename": "d576a55b442c.jsonl",
+    "start_time": "2026-11-18T04:35:23+00:00",
+    "end_time": "2026-11-18T04:42:08+00:00",
+    "duration_s": 404.6,
+    "data_count": 4043,
+    "name": "gagal terbang 1"
+  },
+  {
+    "id": "137c125d7e8a",
+    "filename": "137c125d7e8a.jsonl",
+    "start_time": "2026-11-18T05:55:37+00:00",
+    "end_time": "2026-11-18T07:37:32+00:00",
+    "duration_s": 6115.1,
+    "data_count": 5366,
+    "name": "blokkk"
+  },
+  {
+    "id": "c44a82eaae68",
+    "filename": "c44a82eaae68.jsonl",
+    "start_time": "2026-11-24T07:43:05+00:00",
+    "end_time": "2026-11-24T08:43:30+00:00",
+    "duration_s": 3625.1,
+    "data_count": 35417,
+    "name": "GAGAL LAGI MEN"
+  },
+  {
+    "id": "05efc2f33434",
+    "filename": "05efc2f33434.jsonl",
+    "start_time": "2026-11-24T08:44:23+00:00",
+    "end_time": "2026-11-24T08:51:08+00:00",
+    "duration_s": 405.4,
+    "data_count": 3939,
+    "name": "GAGAL TAKE OFF COPTER"
+  },
+  {
+    "id": "d2eba2bd36b7",
+    "filename": "d2eba2bd36b7.jsonl",
+    "start_time": "2026-11-24T09:00:25+00:00",
+    "end_time": "2026-11-24T09:09:09+00:00",
+    "duration_s": 524.2,
+    "data_count": 4062,
+    "name": "NABRAKKK"
   }
 ]

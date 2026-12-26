@@ -5,6 +5,8 @@ from typing import List, Tuple, Optional
 from shapely.geometry import Polygon, LineString, Point, MultiLineString
 from shapely.affinity import rotate
 
+from app.services.mission import dubins
+
 DEG_TO_RAD = math.pi / 180.0
 RAD_TO_DEG = 180.0 / math.pi
 EARTH_RADIUS_M = 6371000.0
@@ -215,3 +217,189 @@ def generate_dual_survey_path_latlon(
     path2_latlon = [enu_to_latlon(e, n, ref_lat, ref_lon) for (e, n) in path2_enu]
     
     return path1_latlon, path2_latlon
+
+
+# ─── Fixed-wing grid ──────────────────────────────────────────────
+
+def _sweep_lanes(poly: Polygon, spacing_m: float, angle_deg: float):
+    """Cut the polygon into parallel lanes in a frame rotated so lanes run along +X.
+
+    Returns [(y, [(x_start, x_end), ...]), ...] ordered by y, with spans ordered by x.
+    """
+    origin = poly.centroid
+    rotated = rotate(poly, -angle_deg, origin=origin, use_radians=False)
+    minx, miny, maxx, maxy = rotated.bounds
+    lanes = []
+    y = miny + spacing_m / 2.0
+    while y < maxy:
+        cut = rotated.intersection(LineString([(minx - 1.0, y), (maxx + 1.0, y)]))
+        pieces = [cut] if isinstance(cut, LineString) else list(getattr(cut, "geoms", []))
+        spans = sorted(
+            (min(p.coords[0][0], p.coords[-1][0]), max(p.coords[0][0], p.coords[-1][0]))
+            for p in pieces if isinstance(p, LineString) and p.length > 0
+        )
+        if spans:
+            lanes.append((y, spans))
+        y += spacing_m
+    return lanes, origin
+
+
+def _pass(lane, right: bool, lead_in_m: float):
+    """One straight pass over a lane in travel order, extended by lead_in_m at both ends."""
+    y, spans = lane
+    xs = [x for span in spans for x in span]
+    xs[0] -= lead_in_m
+    xs[-1] += lead_in_m
+    return [(x, y) for x in (xs if right else reversed(xs))]
+
+
+def _exit_pose(passed):
+    return (*passed[-1], 0.0 if passed[-1][0] >= passed[0][0] else math.pi)
+
+
+def _entry_pose(passed):
+    return (*passed[0], 0.0 if passed[-1][0] >= passed[0][0] else math.pi)
+
+
+def _turn_length(prev, nxt, turn_radius_m: float) -> float:
+    """Flown length from the end of one pass to the start of the next."""
+    if turn_radius_m <= 0:
+        return math.dist(prev[-1], nxt[0])
+    return dubins.shortest_path(_exit_pose(prev), _entry_pose(nxt), turn_radius_m).length
+
+
+def _sequential_passes(lanes, reverse_lanes: bool, start_right: bool, lead_in_m: float):
+    """Classic boustrophedon: every lane in order, alternating direction."""
+    ordered = list(reversed(lanes)) if reverse_lanes else lanes
+    return [_pass(lane, (i % 2 == 0) == start_right, lead_in_m) for i, lane in enumerate(ordered)]
+
+
+def _greedy_passes(lanes, first: int, start_right: bool, lead_in_m: float, turn_radius_m: float):
+    """Fly next whichever lane/direction is cheapest to reach by Dubins turn.
+
+    When lanes are closer than 2R this naturally skips lanes instead of flying loops.
+    """
+    candidates = {(i, right): _pass(lane, right, lead_in_m) for i, lane in enumerate(lanes) for right in (True, False)}
+    passes = [candidates[first, start_right]]
+    remaining = set(range(len(lanes))) - {first}
+    while remaining:
+        _, i, right = min((_turn_length(passes[-1], candidates[i, r], turn_radius_m), i, r)
+                          for i in remaining for r in (True, False))
+        passes.append(candidates[i, right])
+        remaining.remove(i)
+    return passes
+
+
+def _connect(passes, turn_radius_m: float, arc_step_rad: float):
+    """Join passes with Dubins turns (or straight hops when the radius is 0)."""
+    points = list(passes[0])
+    for prev, nxt in zip(passes, passes[1:]):
+        if turn_radius_m > 0:
+            q0 = _exit_pose(prev)
+            turn = dubins.shortest_path(q0, _entry_pose(nxt), turn_radius_m)
+            points.extend(dubins.waypoints(q0, turn, arc_step_rad)[:-1])  # last point is nxt[0]
+        points.extend(nxt)
+    return points
+
+
+def _split_lanes(lanes, groups: int):
+    """Split lanes into contiguous bands of near-equal flight length."""
+    if groups == 1:
+        return [lanes]
+    if len(lanes) < groups:
+        raise ValueError("Area terlalu kecil untuk dibagi ke dua UAV; perkecil lebar lintasan")
+    lengths = [sum(x1 - x0 for x0, x1 in spans) for _, spans in lanes]
+    total = sum(lengths)
+    best_k, best_diff, running = 1, float("inf"), 0.0
+    for k in range(1, len(lanes)):
+        running += lengths[k - 1]
+        diff = abs(2 * running - total)
+        if diff < best_diff:
+            best_k, best_diff = k, diff
+    return [lanes[:best_k], lanes[best_k:]]
+
+
+def plan_fixed_wing_grid(
+    latlon_polygon: List[Tuple[float, float]],
+    groups: int,
+    spacing_m: float,
+    sweep_angle_deg: Optional[float] = None,
+    margin_m: float = 0.0,
+    lead_in_m: float = 0.0,
+    starts: Optional[List[Optional[Tuple[float, float]]]] = None,
+    turn_radius_m: float = 0.0,
+    arc_step_deg: float = 15.0,
+    lane_order: str = "SEQUENTIAL",
+):
+    """Grid survey for 1–2 fixed-wing UAVs.
+
+    Each UAV gets a contiguous band of full-length lanes (never a half of every lane), so
+    lead-in extensions stay inside its own band. With turn_radius_m > 0 the turns between
+    passes are Dubins paths sampled every arc_step_deg; lane_order "OPTIMIZED" also tries
+    a greedy Dubins-cost ordering and keeps whichever is shorter. Bands are assigned and
+    oriented to minimise flown distance including the entry leg from each start position.
+    Returns dict(paths=[[(lat, lon), ...] per group], lanes=[count], lengths=[m], area_m2, sweep_angle_deg).
+    """
+    if len(latlon_polygon) < 3:
+        raise ValueError("Geofence membutuhkan minimal 3 titik")
+    if groups not in (1, 2):
+        raise ValueError("Grid fixed-wing mendukung 1 atau 2 UAV")
+    if lane_order not in ("SEQUENTIAL", "OPTIMIZED"):
+        raise ValueError("lane_order harus SEQUENTIAL atau OPTIMIZED")
+
+    ref_lat, ref_lon = latlon_polygon[0]
+    poly = Polygon([latlon_to_enu(lat, lon, ref_lat, ref_lon) for lat, lon in latlon_polygon])
+    if not poly.is_valid:
+        raise ValueError("Geofence tidak valid: sisi poligon saling berpotongan")
+    working = poly.buffer(-margin_m) if margin_m > 0 else poly
+    if working.is_empty:
+        raise ValueError("Area habis setelah dikurangi margin; perkecil margin")
+
+    angle = get_longest_edge_angle(poly) if sweep_angle_deg is None else sweep_angle_deg
+    lanes, origin = _sweep_lanes(working, spacing_m, angle)
+    if not lanes:
+        raise ValueError("Tidak ada lintasan yang muat; perkecil lebar lintasan")
+    bands = _split_lanes(lanes, groups)
+    arc_step_rad = math.radians(arc_step_deg)
+
+    def to_latlon(points):
+        line = rotate(LineString(points), angle, origin=origin, use_radians=False)
+        path = []
+        for e, n in line.coords:
+            if not path or math.dist(path[-1][1], (e, n)) > 0.5:
+                path.append((enu_to_latlon(e, n, ref_lat, ref_lon), (e, n)))
+        return [latlon for latlon, _ in path], calculate_path_distance([enu for _, enu in path])
+
+    def band_variants(band):
+        orders = [_sequential_passes(band, rev, right, lead_in_m) for rev in (False, True) for right in (True, False)]
+        if lane_order == "OPTIMIZED" and len(band) > 2:
+            orders += [_greedy_passes(band, first, right, lead_in_m, turn_radius_m)
+                       for first in (0, len(band) - 1) for right in (True, False)]
+        return [to_latlon(_connect(passes, turn_radius_m, arc_step_rad)) for passes in orders]
+
+    variants = [band_variants(band) for band in bands]
+    starts = list(starts or [])[:groups] + [None] * groups
+
+    def cost(variant, start):
+        path, length = variant
+        if start is None:
+            return length
+        e, n = latlon_to_enu(path[0][0], path[0][1], start[0], start[1])
+        return length + math.hypot(e, n)
+
+    def best(band_index, start):
+        return min(variants[band_index], key=lambda variant: cost(variant, start))
+
+    orders = [list(range(groups))]
+    if groups == 2:
+        orders.append([1, 0])
+    # order[i] = band flown by group i (UAV i in the caller's slot order).
+    order = min(orders, key=lambda o: sum(cost(best(b, starts[i]), starts[i]) for i, b in enumerate(o)))
+    chosen = [best(b, starts[i]) for i, b in enumerate(order)]
+    return {
+        "paths": [path for path, _ in chosen],
+        "lengths": [length for _, length in chosen],
+        "lanes": [len(bands[b]) for b in order],
+        "area_m2": working.area,
+        "sweep_angle_deg": angle,
+    }

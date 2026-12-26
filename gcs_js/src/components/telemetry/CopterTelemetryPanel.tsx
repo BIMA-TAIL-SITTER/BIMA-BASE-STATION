@@ -6,6 +6,10 @@ import type { MavlinkStatus, TelemetryData, UAVId } from "@/types/telemetry";
 import { MavlinkHeader } from "./MavlinkHeader";
 
 import { ModeSelector, COPTER_FLIGHT_MODES } from "./ModeSelector";
+
+const MENU_HEIGHT = 90;
+const MENU_WIDTH = 140;
+
 interface CopterTelemetryPanelProps {
   panelId: UAVId;
   telemetry: TelemetryData | null;
@@ -14,29 +18,45 @@ interface CopterTelemetryPanelProps {
 
 import { formatNumber, formatMetricValue } from "@/utils/telemetryFormatters";
 
-function CopterCompass({
+export function CopterCompass({
   heading,
+  roll,
+  pitch,
   color,
+  icon = "/copter.svg",
+  className = "",
 }: {
   heading: number | undefined;
+  roll?: number;
+  pitch?: number;
   color: string;
+  icon?: string;
+  className?: string;
 }) {
   const normalizedHeading = heading ?? 0;
+  const hasAttitude = roll !== undefined || pitch !== undefined;
+  const pitchOffset = Math.max(-40, Math.min(40, pitch ?? 0)) * 1.2;
   const iconStyle = {
     "--copter-color": color,
-    WebkitMaskImage: "url('/copter.svg')",
-    maskImage: "url('/copter.svg')",
+    WebkitMaskImage: `url('${icon}')`,
+    maskImage: `url('${icon}')`,
   } as CSSProperties;
 
   return (
     <div
-      className="copter-compass"
+      className={`copter-compass ${className}`}
       aria-label={
         heading === undefined
           ? "Heading unavailable"
-          : `Heading ${Math.round(normalizedHeading)} degrees`
+          : `Roll ${Math.round(roll ?? 0)}, pitch ${Math.round(pitch ?? 0)}, heading ${Math.round(normalizedHeading)} degrees`
       }
     >
+      {hasAttitude && (
+        // Artificial horizon behind the heading dial: banks with roll, shifts with pitch.
+        <div className="copter-compass-horizon" aria-hidden="true">
+          <div style={{ transform: `rotate(${-(roll ?? 0)}deg) translateY(${pitchOffset}px)` }} />
+        </div>
+      )}
       <div
         className="copter-compass-dial"
         style={{ transform: `rotate(${-normalizedHeading}deg)` }}
@@ -116,7 +136,7 @@ function CopterTelemetryPanelInner({
     : "--/--";
 
   // Context Menu State
-  const [contextMenu, setContextMenu] = useState<{ visible: boolean; x: number; y: number; index: number } | null>(null);
+  const [contextMenu, setContextMenu] = useState<{ visible: boolean; x: number; y: number; index: number; flipUp: boolean; flipLeft: boolean } | null>(null);
   
   // Modal State
   const [showMetricModal, setShowMetricModal] = useState(false);
@@ -129,12 +149,16 @@ function CopterTelemetryPanelInner({
     e.preventDefault();
     const gridRect = e.currentTarget.closest(".copter-metrics-grid")?.getBoundingClientRect();
     if (!gridRect) return;
+    const clip = e.currentTarget.closest(".copter-telemetry-panel, .baris-pesawat-monitoring")?.getBoundingClientRect();
     
     // Position relative to grid container
     setContextMenu({
       visible: true,
       x: e.clientX - gridRect.left,
       y: e.clientY - gridRect.top,
+      // Open upward/leftward when the click is too close to the clipping panel edge.
+      flipUp: e.clientY > (clip?.bottom ?? window.innerHeight) - MENU_HEIGHT,
+      flipLeft: e.clientX > (clip?.right ?? window.innerWidth) - MENU_WIDTH,
       index,
     });
   };
@@ -192,7 +216,12 @@ function CopterTelemetryPanelInner({
       <MavlinkHeader panelId={panelId} mavlinkStatus={mavlinkStatus} />
 
       <div className="copter-primary-data">
-        <CopterCompass heading={heading} color={agent.color} />
+        <CopterCompass
+          heading={heading}
+          roll={telemetry?.roll_deg ?? 0}
+          pitch={telemetry?.pitch_deg ?? 0}
+          color={agent.color}
+        />
         <div className="copter-primary-grid">
           <ModeSelector
             panelId={panelId}
@@ -227,7 +256,11 @@ function CopterTelemetryPanelInner({
         {contextMenu?.visible && (
           <div 
             className="metric-context-menu" 
-            style={{ top: contextMenu.y, left: contextMenu.x }}
+            style={{
+              top: contextMenu.y,
+              left: contextMenu.x,
+              transform: `translate(${contextMenu.flipLeft ? "-100%" : "0"}, ${contextMenu.flipUp ? "-100%" : "0"})`,
+            }}
           >
             <button onClick={handleEditMetric}>Ubah Data</button>
             <button onClick={handleDeleteMetric} className="delete-opt">Hapus Data</button>

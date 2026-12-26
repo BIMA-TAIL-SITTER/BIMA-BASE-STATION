@@ -62,6 +62,8 @@ const PLAN_LABELS: Record<string, string> = {
 
 interface SwarmStatusOverlayProps {
   children?: ReactNode;
+  /** false = always expanded without the pill header (used inside the swarm dock). */
+  collapsible?: boolean;
   telemetry3: TelemetryData | null;
   telemetry4: TelemetryData | null;
   mavlinkStatus3: MavlinkStatus;
@@ -70,6 +72,7 @@ interface SwarmStatusOverlayProps {
 
 function SwarmStatusOverlayInner({
   children,
+  collapsible = true,
   telemetry3,
   telemetry4,
   mavlinkStatus3,
@@ -119,7 +122,7 @@ function SwarmStatusOverlayInner({
   const phaseColor = phase ? PHASE_COLORS[phase] ?? "var(--text-muted)" : "var(--text-muted)";
   const isRunning = phase !== undefined && ["ACTIVE", "PREPARING", "AUTO_RUNNING", "ARMING", "TAKEOFF", "HOVER_STABILIZING", "STARTING"].includes(phase);
   // A new active phase reopens a collapsed panel without coupling distance to polling.
-  const isExpanded = collapsedPhase === null
+  const isExpanded = !collapsible || collapsedPhase === null
     || (phase !== undefined && isActivePhase(phase) && phase !== collapsedPhase);
 
   const dij = useDispatch ? getInterUavDistance(
@@ -146,8 +149,8 @@ function SwarmStatusOverlayInner({
       className={`swarm-overlay ${isExpanded ? "is-expanded" : "is-collapsed"} ${isRunning ? "is-running" : ""}`}
       aria-label="Swarm status overlay"
     >
-      {/* ─── Pill Header (always visible) ─── */}
-      <button
+      {/* ─── Pill Header ─── */}
+      {collapsible && <button
         type="button"
         className="swarm-overlay-pill"
         onClick={() => setCollapsedPhase(isExpanded ? phase ?? "LOADING" : null)}
@@ -165,7 +168,7 @@ function SwarmStatusOverlayInner({
         <span className={`swarm-overlay-chevron ${isExpanded ? "is-open" : ""}`}>
           ‹
         </span>
-      </button>
+      </button>}
 
       {/* ─── Expanded Panel ─── */}
       {isExpanded && (

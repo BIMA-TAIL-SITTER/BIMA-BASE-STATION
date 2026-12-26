@@ -7,18 +7,15 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type ReactNode,
 } from "react";
 import { UAV_IDS } from "@/config/agents";
 import ConnectionSetupModal from "@/components/modal/ConnectionSetupModal";
 import { CopterTelemetryPanel } from "@/components/telemetry/CopterTelemetryPanel";
-import { SwarmStatusOverlay } from "@/components/telemetry/SwarmStatusOverlay";
-import { SwarmMissionProvider } from "@/components/swarm/SwarmMissionContext";
-import { SwarmMissionPanel } from "@/components/swarm/SwarmMissionPanel";
-import { MavlinkHeader } from "@/components/telemetry/MavlinkHeader";
+import { SwarmDock } from "@/components/swarm/SwarmDock";
 import { TelemetryStats } from "@/components/telemetry/TelemetryStats";
-import VideoPanel from "@/components/video/VideoPanel";
+import { ReplayTimeline } from "@/components/replay/ReplayControls";
 import { useGCSStore } from "@/hooks/useGCSStore";
+import { useReplay } from "@/hooks/useReplay";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import type {
   MavlinkStatus,
@@ -35,8 +32,8 @@ const SPLITTER_WIDTH = 8;
 const DASHBOARD_COLUMN_GAP = 12;
 const DASHBOARD_SPLITTER_COUNT = 2;
 const DASHBOARD_COLUMN_GAP_COUNT = 4;
-const MIN_RIGHT_COLUMN_WIDTH = 248;
-const MAX_RIGHT_COLUMN_WIDTH = 520;
+const MIN_SIDE_COLUMN_WIDTH = 248;
+const MAX_SIDE_COLUMN_WIDTH = 520;
 const DEFAULT_RIGHT_COLUMN_MAX_WIDTH = 400;
 
 const EMPTY_TELEMETRY: UAVRecord<TelemetryData | null> = {
@@ -51,6 +48,17 @@ const DISCONNECTED_STATUSES: UAVRecord<MavlinkStatus> = {
   3: "DISCONNECTED",
   4: "DISCONNECTED",
 };
+
+function replayStatuses(
+  telemetry: UAVRecord<TelemetryData | null>,
+): UAVRecord<MavlinkStatus> {
+  const statuses = { ...DISCONNECTED_STATUSES };
+  for (const uavId of UAV_IDS) {
+    const packet = telemetry[uavId];
+    if (packet) statuses[uavId] = packet.armed ? "ARMED" : "DISARMED";
+  }
+  return statuses;
+}
 
 function getDashboardMeasurements() {
   const mainContent = document.getElementById("main-content-peta");
@@ -75,73 +83,45 @@ function getDashboardMeasurements() {
   };
 }
 
-interface MonitoringRowProps {
-  children: ReactNode;
-  onCardWidthChange?: (width: number) => void;
-}
+type DashboardMeasurements = NonNullable<ReturnType<typeof getDashboardMeasurements>>;
 
-function MonitoringRow({ children, onCardWidthChange }: MonitoringRowProps) {
-  const rowRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const row = rowRef.current;
-    const videoFrame = row?.querySelector<HTMLElement>(".video-frame");
-    const videoSelector = row?.querySelector<HTMLElement>(".video-panel > .cam-selector");
-    const telemetryPanel = row?.querySelector<HTMLElement>(".telem-panel");
-    if (!row || !videoFrame || !videoSelector || !telemetryPanel) return;
-
-    const syncCardWidth = () => {
-      onCardWidthChange?.(row.getBoundingClientRect().width);
-    };
-
-    const resizeObserver = new ResizeObserver(syncCardWidth);
-    resizeObserver.observe(row);
-    resizeObserver.observe(videoFrame);
-    syncCardWidth();
-
-    return () => resizeObserver.disconnect();
-  }, [onCardWidthChange]);
-
-  return (
-    <div ref={rowRef} className="baris-pesawat-monitoring">
-      {children}
-    </div>
+/** Widest a side column may get while the map keeps its minimum width. */
+function maxSideColumnWidth(measurements: DashboardMeasurements, otherColumnWidth: number) {
+  return Math.min(
+    MAX_SIDE_COLUMN_WIDTH,
+    Math.max(
+      MIN_SIDE_COLUMN_WIDTH,
+      measurements.contentWidth
+        - measurements.layoutChromeWidth
+        - otherColumnWidth
+        - measurements.mapMinimumWidth,
+    ),
   );
 }
 
 function GCSDashboard() {
   const { config, setConfig, isConfigured } = useGCSStore();
-  const [telemetry, setTelemetry] = useState<UAVRecord<TelemetryData | null>>(
+  const replay = useReplay();
+  const [liveTelemetry, setTelemetry] = useState<UAVRecord<TelemetryData | null>>(
     EMPTY_TELEMETRY,
   );
-  const [mavlinkStatuses, setMavlinkStatuses] = useState<UAVRecord<MavlinkStatus>>(
+  const [liveStatuses, setMavlinkStatuses] = useState<UAVRecord<MavlinkStatus>>(
     DISCONNECTED_STATUSES,
   );
-  const [udpTarget1, setUdpTarget1] = useState({
-    detected: false,
-    lat: "--",
-    lon: "--",
-    dist: "--",
-    gsd: "--",
-  });
-  const [udpTarget2, setUdpTarget2] = useState({
-    detected: false,
-    lat: "--",
-    lon: "--",
-    dist: "--",
-    gsd: "--",
-  });
-
+  // During replay every panel and the map show the logged frame instead of live data.
+  const replayFrame = replay.active ? replay.frame : null;
+  const telemetry = replayFrame ? replayFrame.telemetry : liveTelemetry;
+  const mavlinkStatuses = replayFrame ? replayStatuses(replayFrame.telemetry) : liveStatuses;
   const [leftColumnPercent, setLeftColumnPercent] = useState(24);
   const [rightColumnWidth, setRightColumnWidth] = useState<number | null>(null);
   const [measuredRightColumnWidth, setMeasuredRightColumnWidth] = useState(384);
+  const [measuredLeftColumnWidth, setMeasuredLeftColumnWidth] = useState(384);
   const activeSplitter = useRef<"left" | "right" | null>(null);
   const rightSplitterDragStart = useRef({ pointerX: 0, width: 384 });
   const initialSplitterPositionSet = useRef(false);
-  const minimumLeftPercent = useRef(10);
   const lastUpdate = useRef<UAVRecord<number>>({ 1: 0, 2: 0, 3: 0, 4: 0 });
 
-  const handleInitialCardWidth = useCallback((cardWidth: number) => {
+  const handleInitialCardWidth = useCallback(() => {
     if (initialSplitterPositionSet.current || window.innerWidth <= 900) return;
 
     const measurements = getDashboardMeasurements();
@@ -156,7 +136,7 @@ function GCSDashboard() {
     const rightPanelWidth = rightPanel?.getBoundingClientRect().width
       ?? Math.min(
         DEFAULT_RIGHT_COLUMN_MAX_WIDTH,
-        Math.max(MIN_RIGHT_COLUMN_WIDTH, window.innerWidth * 0.2),
+        Math.max(MIN_SIDE_COLUMN_WIDTH, window.innerWidth * 0.2),
       );
     setMeasuredRightColumnWidth(Math.round(rightPanelWidth));
     const minimumWidth = contentWidth * 0.1;
@@ -169,15 +149,28 @@ function GCSDashboard() {
       : 0;
     const defaultWidth = Math.min(
       maximumWidth,
-      Math.max(minimumWidth, laptopMinimum, cardWidth),
+      Math.max(minimumWidth, laptopMinimum, rightPanelWidth),
     );
     const defaultPercent = (defaultWidth / contentWidth) * 100;
 
-    minimumLeftPercent.current = defaultPercent;
     initialSplitterPositionSet.current = true;
     setLeftColumnPercent(defaultPercent);
+    setMeasuredLeftColumnWidth(Math.round(defaultWidth));
+    // When the fixed-wing minimum wins, widen the copter column too so both stay equal.
+    if (defaultWidth > rightPanelWidth && defaultWidth <= MAX_SIDE_COLUMN_WIDTH) {
+      setRightColumnWidth(defaultWidth);
+      setMeasuredRightColumnWidth(Math.round(defaultWidth));
+    }
     window.dispatchEvent(new Event("resize"));
   }, []);
+
+  // Fixed-wing cards match the copter column's width. Runs once the dashboard is
+  // actually rendered (not the connection setup modal) so the columns can be measured.
+  useEffect(() => {
+    if (!isConfigured) return;
+    const timer = window.setTimeout(handleInitialCardWidth, 0);
+    return () => window.clearTimeout(timer);
+  }, [handleInitialCardWidth, isConfigured]);
 
   const handleMouseDownSplitter = useCallback(() => {
     activeSplitter.current = "left";
@@ -202,8 +195,9 @@ function GCSDashboard() {
     [],
   );
 
-  const handleCopterSplitterKeyDown = useCallback(
-    (event: React.KeyboardEvent<HTMLDivElement>) => {
+  // Arrow keys move a splitter like dragging it; Shift takes bigger steps.
+  const handleSplitterKeyDown = useCallback(
+    (side: "left" | "right", event: React.KeyboardEvent<HTMLDivElement>) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
 
       const measurements = getDashboardMeasurements();
@@ -211,26 +205,23 @@ function GCSDashboard() {
       const rightPanel = document.querySelector<HTMLElement>(".kolom-monitoring-kanan");
       if (!measurements || !leftPanel || !rightPanel) return;
 
-      const maximumWidth = Math.min(
-        MAX_RIGHT_COLUMN_WIDTH,
-        Math.max(
-          MIN_RIGHT_COLUMN_WIDTH,
-          measurements.contentWidth
-            - measurements.layoutChromeWidth
-            - leftPanel.getBoundingClientRect().width
-            - measurements.mapMinimumWidth,
-        ),
-      );
+      const [ownPanel, otherPanel] = side === "left" ? [leftPanel, rightPanel] : [rightPanel, leftPanel];
       const step = event.shiftKey ? 32 : 16;
-      const direction = event.key === "ArrowLeft" ? 1 : -1;
-      const requestedWidth = rightPanel.getBoundingClientRect().width + step * direction;
+      // The arrow pointing toward the map widens the column.
+      const direction = (event.key === "ArrowRight") === (side === "left") ? 1 : -1;
+      const requestedWidth = ownPanel.getBoundingClientRect().width + step * direction;
       const constrainedWidth = Math.min(
-        maximumWidth,
-        Math.max(MIN_RIGHT_COLUMN_WIDTH, requestedWidth),
+        maxSideColumnWidth(measurements, otherPanel.getBoundingClientRect().width),
+        Math.max(MIN_SIDE_COLUMN_WIDTH, requestedWidth),
       );
 
-      setRightColumnWidth(constrainedWidth);
-      setMeasuredRightColumnWidth(Math.round(constrainedWidth));
+      if (side === "left") {
+        setLeftColumnPercent((constrainedWidth / measurements.contentWidth) * 100);
+        setMeasuredLeftColumnWidth(Math.round(constrainedWidth));
+      } else {
+        setRightColumnWidth(constrainedWidth);
+        setMeasuredRightColumnWidth(Math.round(constrainedWidth));
+      }
       window.requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
       event.preventDefault();
     },
@@ -248,42 +239,25 @@ function GCSDashboard() {
       if (!measurements || !leftPanel || !rightPanel) return;
 
       if (splitter === "left") {
-        const minimumWidth =
-          measurements.contentWidth * (minimumLeftPercent.current / 100);
-        const maximumWidth = Math.max(
-          minimumWidth,
-          measurements.contentWidth
-            - measurements.layoutChromeWidth
-            - rightPanel.getBoundingClientRect().width
-            - measurements.mapMinimumWidth,
-        );
         const requestedWidth =
           event.clientX - (measurements.rect.left + measurements.paddingLeft);
         const constrainedWidth = Math.min(
-          maximumWidth,
-          Math.max(minimumWidth, requestedWidth),
+          maxSideColumnWidth(measurements, rightPanel.getBoundingClientRect().width),
+          Math.max(MIN_SIDE_COLUMN_WIDTH, requestedWidth),
         );
 
         setLeftColumnPercent(
           (constrainedWidth / measurements.contentWidth) * 100,
         );
+        setMeasuredLeftColumnWidth(Math.round(constrainedWidth));
       } else {
-        const maximumWidth = Math.min(
-          MAX_RIGHT_COLUMN_WIDTH,
-          Math.max(
-            MIN_RIGHT_COLUMN_WIDTH,
-            measurements.contentWidth
-              - measurements.layoutChromeWidth
-              - leftPanel.getBoundingClientRect().width
-              - measurements.mapMinimumWidth,
-          ),
-        );
+        const maximumWidth = maxSideColumnWidth(measurements, leftPanel.getBoundingClientRect().width);
         const requestedWidth =
           rightSplitterDragStart.current.width
           - (event.clientX - rightSplitterDragStart.current.pointerX);
         const constrainedWidth = Math.min(
           maximumWidth,
-          Math.max(MIN_RIGHT_COLUMN_WIDTH, requestedWidth),
+          Math.max(MIN_SIDE_COLUMN_WIDTH, requestedWidth),
         );
 
         setRightColumnWidth(constrainedWidth);
@@ -433,111 +407,102 @@ function GCSDashboard() {
   };
 
   return (
-    <SwarmMissionProvider>
-      <main
-        id="main-content-peta"
-        style={{
-          "--left-column-width": `${leftColumnPercent}%`,
-          "--right-column-width": rightColumnWidth === null
-            ? "clamp(248px, 20vw, 400px)"
-            : `${rightColumnWidth}px`,
-        } as CSSProperties}
+    <main
+      id="main-content-peta"
+      style={{
+        "--left-column-width": `${leftColumnPercent}%`,
+        "--right-column-width": rightColumnWidth === null
+          ? "clamp(248px, 20vw, 400px)"
+          : `${rightColumnWidth}px`,
+      } as CSSProperties}
+    >
+      <div className="kolom-monitoring-kiri">
+        <TelemetryStats
+          telemetry={telemetry[1]}
+          mavlinkStatus={mavlinkStatuses[1]}
+          panelId={1}
+        />
+        <TelemetryStats
+          telemetry={telemetry[2]}
+          mavlinkStatus={mavlinkStatuses[2]}
+          panelId={2}
+        />
+      </div>
+
+      <div
+        className="dashboard-splitter dashboard-splitter-fw"
+        onMouseDown={handleMouseDownSplitter}
+        onKeyDown={(event) => handleSplitterKeyDown("left", event)}
+        onDoubleClick={() => {
+          // Reset = match the copter column again.
+          initialSplitterPositionSet.current = false;
+          handleInitialCardWidth();
+        }}
+        title="Geser untuk mengubah lebar telemetry fixed wing. Klik dua kali untuk reset."
+        role="separator"
+        aria-label="Ubah lebar telemetry fixed wing dan peta"
+        aria-orientation="vertical"
+        aria-valuemin={MIN_SIDE_COLUMN_WIDTH}
+        aria-valuemax={MAX_SIDE_COLUMN_WIDTH}
+        aria-valuenow={measuredLeftColumnWidth}
+        tabIndex={0}
       >
-        <div className="kolom-monitoring-kiri">
-          <MonitoringRow onCardWidthChange={handleInitialCardWidth}>
-            <VideoPanel panelId={1} onTargetUpdate={setUdpTarget1} />
-            <div className="telem-panel" id="telem-panel-1">
-              <MavlinkHeader panelId={1} mavlinkStatus={mavlinkStatuses[1]} />
-              <TelemetryStats
-                telemetry={telemetry[1]}
-                mavlinkStatus={mavlinkStatuses[1]}
-                panelId={1}
-                udpTarget={udpTarget1}
-              />
-            </div>
-          </MonitoringRow>
+        <span />
+      </div>
 
-          <MonitoringRow>
-            <VideoPanel panelId={2} onTargetUpdate={setUdpTarget2} />
-            <div className="telem-panel" id="telem-panel-2">
-              <MavlinkHeader panelId={2} mavlinkStatus={mavlinkStatuses[2]} />
-              <TelemetryStats
-                telemetry={telemetry[2]}
-                mavlinkStatus={mavlinkStatuses[2]}
-                panelId={2}
-                udpTarget={udpTarget2}
-              />
-            </div>
-          </MonitoringRow>
-        </div>
+      <ReplayTimeline />
 
-        <div
-          className="dashboard-splitter"
-          onMouseDown={handleMouseDownSplitter}
-          title="Geser kanan atau kiri untuk mengubah lebar panel"
-          role="separator"
-          aria-orientation="vertical"
-        >
-          <span />
-        </div>
+      <div className="kolom-peta-tengah">
+        <PetaOfflineUav
+          vehicles={mapVehicles}
+          mavlinkStatuses={mavlinkStatuses}
+        />
+        <SwarmDock telemetry={telemetry} mavlinkStatuses={mavlinkStatuses} />
+      </div>
 
-        <div className="kolom-peta-tengah">
-          <PetaOfflineUav
-            vehicles={mapVehicles}
-            mavlinkStatuses={mavlinkStatuses}
-          />
-        </div>
-
-        <div
-          className="dashboard-splitter dashboard-splitter-copter"
-          onMouseDown={handleMouseDownCopterSplitter}
-          onKeyDown={handleCopterSplitterKeyDown}
-          onDoubleClick={() => {
-            setRightColumnWidth(null);
-            setMeasuredRightColumnWidth(
-              Math.round(
-                Math.min(
-                  DEFAULT_RIGHT_COLUMN_MAX_WIDTH,
-                  Math.max(MIN_RIGHT_COLUMN_WIDTH, window.innerWidth * 0.2),
-                ),
+      <div
+        className="dashboard-splitter dashboard-splitter-copter"
+        onMouseDown={handleMouseDownCopterSplitter}
+        onKeyDown={(event) => handleSplitterKeyDown("right", event)}
+        onDoubleClick={() => {
+          setRightColumnWidth(null);
+          setMeasuredRightColumnWidth(
+            Math.round(
+              Math.min(
+                DEFAULT_RIGHT_COLUMN_MAX_WIDTH,
+                Math.max(MIN_SIDE_COLUMN_WIDTH, window.innerWidth * 0.2),
               ),
-            );
-            window.requestAnimationFrame(() => {
-              window.dispatchEvent(new Event("resize"));
-            });
-          }}
-          title="Geser untuk mengubah lebar telemetry copter. Klik dua kali untuk reset."
-          role="separator"
-          aria-label="Ubah lebar peta dan telemetry copter"
-          aria-orientation="vertical"
-          aria-valuemin={MIN_RIGHT_COLUMN_WIDTH}
-          aria-valuemax={MAX_RIGHT_COLUMN_WIDTH}
-          aria-valuenow={Math.round(measuredRightColumnWidth)}
-          tabIndex={0}
-        >
-          <span />
-        </div>
+            ),
+          );
+          window.requestAnimationFrame(() => {
+            window.dispatchEvent(new Event("resize"));
+          });
+        }}
+        title="Geser untuk mengubah lebar telemetry copter. Klik dua kali untuk reset."
+        role="separator"
+        aria-label="Ubah lebar peta dan telemetry copter"
+        aria-orientation="vertical"
+        aria-valuemin={MIN_SIDE_COLUMN_WIDTH}
+        aria-valuemax={MAX_SIDE_COLUMN_WIDTH}
+        aria-valuenow={Math.round(measuredRightColumnWidth)}
+        tabIndex={0}
+      >
+        <span />
+      </div>
 
-        <aside className="kolom-monitoring-kanan" aria-label="Copter telemetry">
-          <CopterTelemetryPanel
-            panelId={3}
-            telemetry={telemetry[3]}
-            mavlinkStatus={mavlinkStatuses[3]}
-          />
-          <CopterTelemetryPanel
-            panelId={4}
-            telemetry={telemetry[4]}
-            mavlinkStatus={mavlinkStatuses[4]}
-          />
-          <SwarmStatusOverlay
-            telemetry3={telemetry[3]}
-            telemetry4={telemetry[4]}
-            mavlinkStatus3={mavlinkStatuses[3]}
-            mavlinkStatus4={mavlinkStatuses[4]}
-          ><SwarmMissionPanel /></SwarmStatusOverlay>
-        </aside>
-      </main>
-    </SwarmMissionProvider>
+      <aside className="kolom-monitoring-kanan" aria-label="Copter telemetry">
+        <CopterTelemetryPanel
+          panelId={3}
+          telemetry={telemetry[3]}
+          mavlinkStatus={mavlinkStatuses[3]}
+        />
+        <CopterTelemetryPanel
+          panelId={4}
+          telemetry={telemetry[4]}
+          mavlinkStatus={mavlinkStatuses[4]}
+        />
+      </aside>
+    </main>
   );
 }
 

@@ -405,10 +405,11 @@ a {
   grid-column: 1;
   grid-row: 1;
   z-index: 10;
-  display: grid;
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2);
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   min-width: 0;
   min-height: 0;
   height: 100%;
@@ -418,6 +419,7 @@ a {
 
 .kolom-monitoring-kiri > * {
   pointer-events: auto;
+  flex: 1 0 auto;
 }
 
 /* Monitoring row: fixed-wing video with L-shaped telemetry */
@@ -465,7 +467,7 @@ a {
 .baris-pesawat-monitoring .mavlink-status {
   min-height: 22px;
   padding: 2px 6px;
-  font-size: clamp(9px, 0.52vw, 10px);
+  font-size: clamp(11px, 0.62vw, 12px);
 }
 
 .baris-pesawat-monitoring .telem-stats {
@@ -534,7 +536,7 @@ a {
 
 .baris-pesawat-monitoring .telem-label {
   min-width: 28px;
-  font-size: clamp(8px, 0.5vw, 10px);
+  font-size: clamp(10px, 0.6vw, 11px);
   letter-spacing: 0.02em;
 }
 
@@ -542,7 +544,7 @@ a {
 .baris-pesawat-monitoring .udp-detect-status {
   min-width: 0;
   padding: 0;
-  font-size: clamp(8px, 0.5vw, 10px);
+  font-size: clamp(10px, 0.6vw, 11px);
 }
 
 .baris-pesawat-monitoring .telem-stats-rail .telem-label,
@@ -581,10 +583,22 @@ a {
   pointer-events: none;
 }
 
-/* Keep each card at its content height; scroll the column when needed. */
+/* Cards share the full column height but never shrink below their content;
+   the column scrolls when the viewport is too short. */
 .kolom-monitoring-kanan > * {
   pointer-events: auto;
-  flex: 0 0 auto;
+  flex: 1 0 auto;
+}
+
+.kolom-monitoring-kiri > .copter-telemetry-panel,
+.kolom-monitoring-kanan > .copter-telemetry-panel {
+  height: auto;
+}
+
+/* Metric cells stay packed at the top; the card's extra height is left empty below. */
+.kolom-monitoring-kiri > .copter-telemetry-panel > .copter-metrics-grid,
+.kolom-monitoring-kanan > .copter-telemetry-panel > .copter-metrics-grid {
+  align-content: start;
 }
 
 /* ── Splitters ────────────────────────────────────────────────────────── */
@@ -603,11 +617,12 @@ a {
   border-radius: var(--radius-sm);
 }
 
-.dashboard-splitter:nth-of-type(1) {
+/* Explicit tracks: :nth-of-type counted the panel divs too and misplaced both splitters. */
+.dashboard-splitter-fw {
   grid-column: 2;
 }
 
-.dashboard-splitter:nth-of-type(2) {
+.dashboard-splitter-copter {
   grid-column: 4;
 }
 
@@ -631,6 +646,15 @@ a {
 .dashboard-splitter:focus-visible > span {
   height: 72px;
   background: var(--info);
+}
+
+.dashboard-splitter-fw > span {
+  background: linear-gradient(
+    180deg,
+    rgba(59, 130, 246, 0.6),
+    var(--border-emphasis) 48%,
+    rgba(245, 158, 11, 0.6)
+  );
 }
 
 .dashboard-splitter-copter > span {
@@ -1040,6 +1064,21 @@ a {
   box-shadow: var(--shadow-xs);
 }
 
+.copter-compass-horizon {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+}
+
+.copter-compass-horizon > div {
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(to bottom, #2F7FE0 0 50%, rgba(255, 255, 255, 0.85) 50% calc(50% + 1px), #9A5A1C calc(50% + 1px) 100%);
+  opacity: 0.75;
+  transition: transform var(--duration-base) var(--ease-out-expo);
+}
+
 .copter-compass-dial {
   position: absolute;
   inset: 4px;
@@ -1049,9 +1088,11 @@ a {
 
 .copter-cardinal {
   position: absolute;
+  z-index: 1;
   font-size: 10px;
   font-weight: 600;
   color: var(--text-muted);
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.9);
   font-family: var(--font-display);
 }
 
@@ -1099,6 +1140,40 @@ a {
   white-space: nowrap;
 }
 
+/* ── Fixed-wing attitude gauge: square, half the primary block's width ─ */
+.fixed-wing-panel .copter-primary-data {
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
+.fixed-wing-panel .copter-primary-grid {
+  flex: 1 1 0;
+  min-width: 0;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
+.fixed-wing-panel .copter-metric {
+  min-width: 0;
+  justify-content: center;
+}
+
+.attitude-gauge {
+  flex: 0 0 50%;
+  width: 50%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: rgba(var(--bg-base-rgb), 0.85);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+}
+
+.attitude-gauge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* ── Copter Metric Cells ─────────────────────────────────────────────── */
 .copter-metric {
   display: flex;
@@ -1130,7 +1205,7 @@ a {
 }
 
 .copter-metric-label {
-  font-size: clamp(9px, 0.52vw, 10px);
+  font-size: clamp(10px, 0.6vw, 11px);
   font-weight: 500;
   color: var(--text-muted);
   letter-spacing: 0.04em;
@@ -1138,7 +1213,7 @@ a {
 }
 
 .copter-metric-value {
-  font-size: clamp(11px, 0.68vw, 13px);
+  font-size: clamp(13px, 0.78vw, 15px);
   font-weight: 500;
   font-family: var(--font-data);
   color: var(--text-primary);
@@ -1164,7 +1239,7 @@ a {
   border: 1px dashed var(--border-subtle);
   color: var(--text-muted);
   font-family: var(--font-display);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.05em;
   cursor: pointer;
@@ -1195,8 +1270,8 @@ a {
 }
 
 @keyframes contextMenuFadeIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .metric-context-menu button {
@@ -1541,7 +1616,7 @@ a {
   .copter-telemetry-panel .mavlink-status {
     min-height: 22px;
     padding: 2px 6px;
-    font-size: clamp(8px, 0.58vw, 9px);
+    font-size: clamp(11px, 0.66vw, 12px);
   }
 
   .copter-primary-data {
@@ -1570,12 +1645,12 @@ a {
   }
 
   .copter-metric-label {
-    font-size: clamp(8px, 0.52vw, 9px);
+    font-size: clamp(10px, 0.6vw, 11px);
     line-height: 1.2;
   }
 
   .copter-metric-value {
-    font-size: clamp(10px, 0.72vw, 12px);
+    font-size: clamp(13px, 0.82vw, 14px);
     line-height: 1.25;
   }
 
@@ -1941,7 +2016,7 @@ a {
   border: none;
   border-radius: var(--radius-md);
   box-shadow: none;
-  font-size: clamp(9px, 0.58vw, 11px);
+  font-size: clamp(11px, 0.68vw, 12px);
   font-family: var(--font-data);
   color: #ffffff !important;
   text-shadow: 1px 1px 2px rgba(0,0,0,0.8), 0 0 4px rgba(0,0,0,0.8);
@@ -1951,7 +2026,7 @@ a {
 .map-uav-overlay strong {
   color: #ffffff !important;
   text-shadow: 1px 1px 2px rgba(0,0,0,0.8), 0 0 4px rgba(0,0,0,0.8);
-  font-size: clamp(9px, 0.52vw, 10px);
+  font-size: clamp(11px, 0.62vw, 12px);
   letter-spacing: 0.04em;
 }
 
@@ -2730,7 +2805,7 @@ a {
 
 @keyframes scale-in {
   from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: scale(1); }
+  to { opacity: 1; }
 }
 
 @keyframes slide-up {
@@ -5803,4 +5878,163 @@ a {
   .swarm-overlay-distance-value {
     font-size: 16px;
   }
+}
+
+/* ── Log Replay ──────────────────────────────────────────────────────── */
+.logging-action-btn--replay:hover:not(:disabled) {
+  color: var(--warning);
+}
+
+.logging-replay-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  font-size: 13px;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 1px solid rgba(var(--danger-rgb), 0.4);
+  border-radius: var(--radius-md);
+}
+
+.logging-replay-error button {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.replay-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 3px;
+  background: rgba(var(--warning-rgb), 0.08);
+  border: 1px solid rgba(var(--warning-rgb), 0.45);
+  border-radius: var(--radius-md);
+}
+
+.replay-controls__badge {
+  padding: 0 var(--space-2);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--warning);
+}
+
+.replay-controls__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 var(--space-2);
+  font-family: var(--font-data);
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.replay-controls__btn:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: var(--bg-pressed);
+  border-color: var(--border-emphasis);
+}
+
+.replay-controls__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.replay-controls__btn--primary {
+  color: var(--text-inverse);
+  background: var(--warning);
+  border-color: var(--warning);
+}
+
+.replay-controls__btn--primary:hover:not(:disabled) {
+  color: var(--text-inverse);
+  background: var(--warning);
+  filter: brightness(1.1);
+}
+
+.replay-controls__speed {
+  min-width: 40px;
+  font-weight: 600;
+}
+
+.replay-controls__exit:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.replay-timeline {
+  position: fixed;
+  top: calc(var(--header-h) + var(--space-2));
+  left: 50%;
+  z-index: 60;
+  width: min(560px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-data);
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: rgba(var(--bg-elevated-rgb), 0.88);
+  border: 1px solid rgba(var(--warning-rgb), 0.45);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(8px);
+}
+
+.replay-timeline__row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.replay-timeline__clock {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.replay-timeline__elapsed {
+  font-variant-numeric: tabular-nums;
+}
+
+.replay-timeline__session {
+  margin-left: auto;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.replay-timeline__scrubber {
+  display: block;
+  width: 100%;
+  margin: var(--space-1) 0;
+  accent-color: var(--warning);
+  cursor: pointer;
+}
+
+.replay-timeline__meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.replay-timeline__meta strong {
+  color: var(--text-primary);
+}
+
+.replay-timeline__warn {
+  color: var(--warning);
 }

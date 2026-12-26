@@ -98,6 +98,18 @@ class Settings(BaseSettings):
     SWARM_ACK_TIMEOUT_S: float = Field(default=3, gt=0)
     SWARM_END_ACTION: str = Field(default="RTL", pattern="^(HOLD|RTL|LAND)$")
 
+    # Fixed-wing waypoint triggers (SENDER2) received on each fixed-wing's JSON port.
+    WAYPOINT_TRIGGER_STORE_PATH: str = "data/waypoint_triggers.sqlite3"
+    WAYPOINT_TRIGGER_ALLOW_SIMULATION: bool = False
+    # Relay to the copter swarm: appended live while ACTIVE/HELD; otherwise saved and
+    # uploaded (not started) once this many targets are waiting.
+    WAYPOINT_TRIGGER_COPTER_ALT_M: float = Field(default=10, gt=0, le=500)
+    WAYPOINT_TRIGGER_MIN_UPLOAD: int = Field(default=3, ge=1, le=200)
+    WAYPOINT_TRIGGER_RELAY_MAX_AGE_S: float = Field(default=1800, gt=0)
+    # After that upload, also START the copters (arm + takeoff) through the normal START
+    # interlocks. Fixed-wing UDP is unauthenticated: enable only on a trusted network.
+    WAYPOINT_TRIGGER_AUTO_START: bool = False
+
 
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}

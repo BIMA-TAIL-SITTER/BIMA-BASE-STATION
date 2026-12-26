@@ -311,6 +311,23 @@ class MavlinkCommandBridge:
 
                     if response_type == "MISSION_ACK":
                         result_code = int(response.type)
+                        if (
+                            result_code
+                            == mavutil.mavlink.MAV_MISSION_INVALID_SEQUENCE
+                        ):
+                            # ArduPilot NACKs a duplicate item (sent for a
+                            # re-requested seq over a slow link) but keeps the
+                            # upload open, so keep waiting for the next request.
+                            response_future = self._router.expect(
+                                slot,
+                                {
+                                    "MISSION_REQUEST_INT",
+                                    "MISSION_REQUEST",
+                                    "MISSION_ACK",
+                                },
+                                self._is_main_mission_message,
+                            )
+                            continue
                         result_label = _enum_label(
                             "MAV_MISSION_RESULT",
                             result_code,

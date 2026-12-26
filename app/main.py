@@ -21,9 +21,10 @@ from app.services.mavlink.message_router import MavlinkMessageRouter
 from app.services.mavlink.param_bridge import MavlinkParamBridge
 from app.services.mavlink.telemetry_bridge import MavlinkTelemetryBridge
 from app.services.websocket.manager import WebSocketManager
+from app.services.telemetry.waypoint_triggers import WaypointTriggerStore
 from app.services.data_logger import DataLoggingService
 from app.routers import control, video, telemetry, system, stitching, swarm
-from app.routers import waypoint_dispatch
+from app.routers import waypoint_dispatch, fw_swarm
 from app.routers import logging as logging_router
 
 # ─── Logging Setup ────────────────────────────────────────────────
@@ -76,9 +77,12 @@ logger = logging.getLogger(__name__)
 # ─── Global Service Instances ──────────────────────────────────────
 ws_manager = WebSocketManager()
 
+waypoint_triggers = WaypointTriggerStore(settings.WAYPOINT_TRIGGER_STORE_PATH,
+                                         settings.WAYPOINT_TRIGGER_ALLOW_SIMULATION)
 video_manager = MultiStreamManager(
     ws_manager=ws_manager,
     fps_limit=settings.VIDEO_FPS_LIMIT,
+    waypoint_triggers=waypoint_triggers,
 )
 telemetry_generator = MavlinkTelemetryBridge(ws_manager=ws_manager)
 message_router = MavlinkMessageRouter(telemetry_generator.connections)
@@ -147,6 +151,8 @@ async def lifespan(app: FastAPI):
     telemetry.telemetry_generator_instance = telemetry_generator
     telemetry.ws_manager_instance = ws_manager
     telemetry.mission_manager_instance = command_bridge
+    telemetry.waypoint_trigger_store_instance = waypoint_triggers
+    video_manager.restore_json_listeners()
     control.command_bridge_instance = command_bridge
     control.param_bridge_instance = param_bridge
     control.ws_manager_instance = ws_manager
@@ -158,7 +164,17 @@ async def lifespan(app: FastAPI):
     swarm.dispatcher_instance = dispatcher
     control.dispatcher_instance = dispatcher
     await dispatcher.start()
+    from app.services.mission.fw_target_relay import FixedWingTargetRelay
+    fw_target_relay = FixedWingTargetRelay(waypoint_triggers, dispatcher, settings)
+    await fw_target_relay.start()
+    from app.services.pipeline_log import PipelineLog
+    pipeline_log = PipelineLog(lambda: {"fw": video_manager.fw_companion_links(),
+                                        "triggers": waypoint_triggers.events(),
+                                        "swarm": dispatcher.snapshot()})
+    waypoint_dispatch.pipeline_log_instance = pipeline_log
+    await pipeline_log.start()
     system.ws_manager_instance = ws_manager
+    data_logger.set_swarm_source(dispatcher)
     logging_router.data_logger_instance = data_logger
 
     # Start the single MAVLink receiver before telemetry broadcasting.
@@ -172,13 +188,17 @@ async def lifespan(app: FastAPI):
 
     # ─── Shutdown ──────────────────────────────────────────────────
     logger.info("Ground Station shutting down…")
+    await data_logger.shutdown()  # before the dispatcher it samples is closed
+    await pipeline_log.close()
+    waypoint_dispatch.pipeline_log_instance = None
+    await fw_target_relay.close()  # before the dispatcher it feeds is closed
     await dispatcher.close()
     waypoint_dispatch.scheduler_instance = None
     swarm.dispatcher_instance = None
     control.dispatcher_instance = None
-    await data_logger.shutdown()
     telemetry_task.cancel()
     video_manager.stop_all()
+    waypoint_triggers.close()
     await stitching.shutdown()
     await param_bridge.stop()
     await message_router.stop()
@@ -226,6 +246,7 @@ app.include_router(control.api_router)
 app.include_router(stitching.api_router)
 app.include_router(swarm.router)
 app.include_router(waypoint_dispatch.router)
+app.include_router(fw_swarm.router)
 app.include_router(peta_router)
 app.include_router(logging_router.router)
 

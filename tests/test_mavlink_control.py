@@ -153,12 +153,63 @@ class FakeMav:
         return None
 
 
+class ResendingFakeMav(FakeMav):
+    """ArduPilot-like FC whose re-sent request for item 0 crosses the reply."""
+
+    def __init__(self, router: MavlinkMessageRouter) -> None:
+        super().__init__(router)
+        self.expected_sequence = 0
+
+    async def _dispatch_in_order(self, *messages: FakeMessage) -> None:
+        for message in messages:
+            await self.router.dispatch(1, message)
+            await asyncio.sleep(0.01)
+
+    def send(self, message: FakeMessage) -> None:
+        sequence = int(message.seq)
+        if sequence != self.expected_sequence:
+            # FC already moved on: NACK the duplicate, then its pending request.
+            self.sent_items.append(message)
+            asyncio.get_running_loop().create_task(
+                self._dispatch_in_order(
+                    FakeMessage(
+                        "MISSION_ACK",
+                        type=mavutil.mavlink.MAV_MISSION_INVALID_SEQUENCE,
+                        mission_type=message.mission_type,
+                    ),
+                    FakeMessage(
+                        "MISSION_REQUEST_INT",
+                        seq=self.expected_sequence,
+                        mission_type=message.mission_type,
+                    ),
+                ),
+            )
+            return
+        self.expected_sequence += 1
+        if sequence == 0:
+            # Re-sent request for item 0 arrives before the request for item 1.
+            self.sent_items.append(message)
+            self._dispatch_soon(
+                FakeMessage(
+                    "MISSION_REQUEST_INT",
+                    seq=0,
+                    mission_type=message.mission_type,
+                ),
+            )
+            return
+        super().send(message)
+
+
 class FakeConnection:
-    def __init__(self, router: MavlinkMessageRouter | None = None) -> None:
+    def __init__(
+        self,
+        router: MavlinkMessageRouter | None = None,
+        mav_class: type[FakeMav] = FakeMav,
+    ) -> None:
         self.master = SimpleNamespace(
             target_system=1,
             target_component=1,
-            mav=FakeMav(router) if router is not None else None,
+            mav=mav_class(router) if router is not None else None,
         )
 
     def is_connected(self) -> bool:
@@ -244,6 +295,44 @@ class MissionBridgeTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(len(cached[0]), 2)
         self.assertEqual(websocket.messages[-1][1]["status"], "complete")
+
+    async def test_upload_continues_after_invalid_sequence_nack(self) -> None:
+        connections: dict[int, FakeConnection | None] = {1: None}
+        router = MavlinkMessageRouter(connections)
+        connection = FakeConnection(router, ResendingFakeMav)
+        connections[1] = connection
+        bridge = MavlinkCommandBridge(
+            connections,
+            router,
+            FakeWebSocketManager(),  # type: ignore[arg-type]
+            lambda _slot, _items: None,
+        )
+        items = [
+            MissionItem(
+                seq=sequence,
+                frame=mavutil.mavlink.MAV_FRAME_GLOBAL_RELATIVE_ALT_INT,
+                command=mavutil.mavlink.MAV_CMD_NAV_WAYPOINT,
+                current=sequence == 0,
+                autocontinue=True,
+                param1=0,
+                param2=0,
+                param3=0,
+                param4=0,
+                x=-6.2 - sequence * 0.001,
+                y=106.8,
+                z=50,
+            )
+            for sequence in range(3)
+        ]
+
+        result = await bridge.upload_mission(1, items)
+
+        self.assertTrue(result.success)
+        self.assertEqual(result.result_label, "MAV_MISSION_ACCEPTED")
+        self.assertEqual(
+            [message.seq for message in connection.master.mav.sent_items],
+            [0, 0, 1, 2],
+        )
 
 
 class ParameterBridgeTests(unittest.IsolatedAsyncioTestCase):

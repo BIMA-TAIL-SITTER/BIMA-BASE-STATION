@@ -3,8 +3,12 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import TopBar from "@/components/header/TopBar";
 import EditConnectionModal from "@/components/modal/EditConnectionModal";
 import { GCSProvider } from "@/hooks/useGCSStore";
+import { ReplayProvider } from "@/hooks/useReplay";
+import { SwarmMissionProvider } from "@/components/swarm/SwarmMissionContext";
+import { FixedWingSwarmProvider } from "@/components/swarm/FixedWingSwarmContext";
 import "./globals.css";
 import "./swarm-mission.css";
+import "./swarm-dock.css";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -33,9 +37,16 @@ export default function RootLayout({
     >
       <body>
         <GCSProvider>
-          <TopBar />
-          {children}
-          <EditConnectionModal />
+          <ReplayProvider>
+            {/* Swarm state lives above the routes so the dashboard and /swarm-config share it. */}
+            <SwarmMissionProvider>
+              <FixedWingSwarmProvider>
+                <TopBar />
+                {children}
+                <EditConnectionModal />
+              </FixedWingSwarmProvider>
+            </SwarmMissionProvider>
+          </ReplayProvider>
         </GCSProvider>
       </body>
     </html>

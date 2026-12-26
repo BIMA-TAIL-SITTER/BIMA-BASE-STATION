@@ -32,6 +32,7 @@ services:
       STITCH_AUTO_THRESHOLD: "${STITCH_AUTO_THRESHOLD:-5}"
 
     volumes:
+      - ./mission_config.json:/app/mission_config.json
       # Persist logs and snapshots outside the container
       - ./logs:/app/logs
       - ./snapshots:/app/snapshots

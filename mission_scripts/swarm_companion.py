@@ -22,6 +22,9 @@ from mission_scripts.swarm_protocol import (
 )
 
 PEER_MAX_AGE_S = 2.0
+# A new GCS session may take over once the current one has been silent this long,
+# independent of the (possibly huge, e.g. SITL) gcs_heartbeat_timeout failsafe.
+SESSION_TAKEOVER_S = 3.0
 # Operator HOLD and fault hold both stay in GUIDED and brake on the spot. LOITER
 # tracks the pilot throttle stick, which companion-driven flight never supplies.
 HOLD_MODE = "GUIDED"
@@ -209,7 +212,8 @@ class SwarmCompanion:
         kind = req.get("kind")
         if kind == "HELLO":
             if req.get("session_id") != self.session:
-                if self.session and time.monotonic() - self.last_gcs <= self.config["gcs_heartbeat_timeout"]:
+                if self.session and time.monotonic() - self.last_gcs <= min(
+                        self.config["gcs_heartbeat_timeout"], SESSION_TAKEOVER_S):
                     return
                 if self.telemetry.get("armed"):
                     self.fail_hold("GCS session changed; reconciliation required")

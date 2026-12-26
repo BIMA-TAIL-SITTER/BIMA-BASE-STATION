@@ -17,100 +17,6 @@ function operatorMessage(message: string) {
   return message.replace(/UAV-(\d+)/g, (_, id: string) => `UAV ${id.padStart(2, "0")}`);
 }
 
-function GeofenceSettings() {
-  const mission = useSwarmMission();
-  const { state, connected, busy, locked, geoDraft, setGeoDraft, geoPicking, setGeoPicking } = mission;
-  const safety = state?.safety;
-  const configured = typeof safety?.center_lat === "number" && typeof safety?.center_lon === "number";
-  const [saved, setSaved] = useState(false);
-  // Seed the shared draft from the applied geofence once it arrives, while fields are still untouched.
-  const seeded = useRef(false);
-  useEffect(() => {
-    if (seeded.current || !safety) return;
-    seeded.current = true;
-    setGeoDraft({
-      lat: typeof safety.center_lat === "number" ? safety.center_lat.toFixed(7) : "",
-      lon: typeof safety.center_lon === "number" ? safety.center_lon.toFixed(7) : "",
-      radius: String(safety.radius_m ?? 200),
-    });
-  }, [safety, setGeoDraft]);
-  // Picking a point on the map clears the "saved" confirmation so the operator re-saves.
-  useEffect(() => { if (geoPicking) setSaved(false); }, [geoPicking]);
-
-  const values = [geoDraft.lat, geoDraft.lon, geoDraft.radius].map(Number);
-  const valid = values.every(Number.isFinite) && Math.abs(values[0]) <= 90 && Math.abs(values[1]) <= 180 && values[2] > 0 && values[2] <= 10000;
-  const reason = !connected ? "Base station terputus."
-    : busy || state?.busy ? "Proses misi masih berlangsung."
-    : locked ? "Geofence terkunci selama operasi misi / UAV armed."
-    : !mission.token ? "Isi token operator dulu."
-    : !valid ? "Lengkapi lintang, bujur, dan radius (1–10000 m) yang valid." : "";
-
-  const edit = (patch: Partial<typeof geoDraft>) => { setGeoDraft(patch); setSaved(false); };
-  const fillFrom = (slot: 3 | 4) => {
-    const drone = state?.drones.find(d => d.drone_id === slot);
-    if (typeof drone?.lat === "number" && typeof drone?.lon === "number" && (drone.lat !== 0 || drone.lon !== 0)) {
-      edit({ lat: drone.lat.toFixed(7), lon: drone.lon.toFixed(7) });
-    }
-  };
-  const save = async () => {
-    if (reason) return;
-    setGeoPicking(false);
-    const ok = await mission.updateGeofence(values[0], values[1], values[2]);
-    setSaved(ok);
-  };
-
-  const piJson = safety && configured ? JSON.stringify({
-    center_lat: safety.center_lat, center_lon: safety.center_lon, radius_m: safety.radius_m,
-    min_alt_m: safety.min_alt_m, max_alt_m: safety.max_alt_m, takeoff_alt_m: safety.takeoff_alt_m,
-    min_battery_pct: safety.min_battery_pct, min_separation_m: safety.min_separation_m, apf: safety.apf,
-  }, null, 2) : "";
-
-  return <details className="swarm-disclosure">
-    <summary>Geofence lokasi {configured ? "" : "· belum diatur"}</summary>
-    <div className="swarm-advanced-content">
-      <p className="swarm-append-hint">
-        {configured ? `Pusat ${safety!.center_lat!.toFixed(6)}, ${safety!.center_lon!.toFixed(6)} · radius ${safety!.radius_m} m.`
-          : "Pusat & radius wajib diisi sebelum upload. Semua waypoint harus di dalam lingkaran ini."}
-      </p>
-      <button type="button" className={`operations-button ${geoPicking ? "is-primary" : "is-secondary"}`} disabled={locked}
-        title={locked ? "Terkunci selama operasi misi" : "Klik pada peta untuk menitik pusat geofence"}
-        onClick={() => setGeoPicking(!geoPicking)}>{geoPicking ? "Klik peta untuk menitik pusat… (batal)" : "Pilih pusat di peta"}</button>
-      <div className="swarm-waypoint-fields">
-        <label className="operations-field"><span>Pusat lintang</span>
-          <input type="number" step="any" value={geoDraft.lat} disabled={locked} onChange={e => edit({ lat: e.target.value })} /></label>
-        <label className="operations-field"><span>Pusat bujur</span>
-          <input type="number" step="any" value={geoDraft.lon} disabled={locked} onChange={e => edit({ lon: e.target.value })} /></label>
-        <label className="operations-field"><span>Radius (m)</span>
-          <input type="number" min={1} max={10000} value={geoDraft.radius} disabled={locked} onChange={e => edit({ radius: e.target.value })} /></label>
-      </div>
-      <div className="swarm-mission-actions">
-        <button type="button" className="operations-button is-secondary" disabled={locked} title="Isi pusat dari posisi GPS UAV 03" onClick={() => fillFrom(3)}>Posisi UAV 03</button>
-        <button type="button" className="operations-button is-secondary" disabled={locked} title="Isi pusat dari posisi GPS UAV 04" onClick={() => fillFrom(4)}>Posisi UAV 04</button>
-        <span className="swarm-action-hint" title={reason || "Simpan geofence ke base station"}>
-          <button type="button" className="operations-button is-primary" disabled={Boolean(reason)} onClick={save}>Simpan geofence</button>
-        </span>
-      </div>
-      {saved && <p className="swarm-append-hint" role="status">Tersimpan. Salin JSON di bawah ke kedua Pi lalu restart companion agar hash cocok.</p>}
-      {configured && <div className="swarm-geofence-sync">
-        {([3, 4] as const).map(slot => {
-          const drone = state?.drones.find(d => d.drone_id === slot);
-          const match = drone?.safety_hash && state?.safety_hash ? drone.safety_hash === state.safety_hash : null;
-          return <span key={slot} className={`mavlink-status swarm-chip ${match === true ? "is-armed" : match === false ? "is-disconnected" : "is-disarmed"}`}
-            title={match === null ? "Menunggu laporan companion." : match ? "Konfigurasi Pi cocok dengan base station." : "Pi memakai konfigurasi lama; salin JSON lalu restart companion."}>
-            UAV {String(slot).padStart(2, "0")}: {match === null ? "Menunggu" : match ? "Cocok" : "Tak cocok"}</span>;
-        })}
-      </div>}
-      {piJson && <details className="swarm-disclosure">
-        <summary>JSON untuk companion (--swarm-safety)</summary>
-        <pre className="swarm-geofence-json" style={{ overflowX: "auto", fontSize: "0.75rem", whiteSpace: "pre" }}>{piJson}</pre>
-        <div className="swarm-mission-actions">
-          <button type="button" className="operations-button is-secondary" onClick={() => void navigator.clipboard?.writeText(piJson)}>Salin JSON</button>
-        </div>
-      </details>}
-    </div>
-  </details>;
-}
-
 export function SwarmMissionPanel() {
   const mission = useSwarmMission();
   const { state, draft, dirty, busy, locked, connected, selected } = mission;
@@ -142,7 +48,7 @@ export function SwarmMissionPanel() {
   const canControl = connected && !busy && !state?.busy && Boolean(mission.token);
   const commonReason = !connected ? "Base station terputus. Tunggu koneksi kembali."
     : busy || state?.busy ? "Proses misi / ACK masih berlangsung."
-    : !mission.token ? "Isi token operator di Pengaturan lanjutan." : "";
+    : !mission.token ? "Isi token operator di Swarm Config." : "";
   const blockers = [...new Set((state?.blockers ?? []).map(operatorMessage))];
   const reasons: Record<string, string> = {
     upload: commonReason || (locked ? "Draft terkunci selama operasi misi." : !draft.length ? "Tambahkan waypoint melalui klik kanan peta." : ""),
@@ -163,7 +69,7 @@ export function SwarmMissionPanel() {
   const inFlight = ["ACTIVE", "PREPARING", "RESUMING", "ENDING"].includes(phase);
   const checks = [
     { id: "link", label: "Base station", passed: connected, detail: "Koneksi ke state server aktif." },
-    { id: "token", label: "Token terisi", passed: Boolean(mission.token), detail: "Token diisi di Pengaturan lanjutan; otorisasi diverifikasi server saat perintah dikirim." },
+    { id: "token", label: "Token terisi", passed: Boolean(mission.token), detail: "Token diisi di Swarm Config; otorisasi diverifikasi server saat perintah dikirim." },
     { id: "waypoints", label: "Waypoint tersedia", passed: draft.length > 0, detail: MAP_HELP },
     { id: "sync", label: "ACK kedua UAV", passed: synced, detail: "Plan / versi yang sama telah diakui UAV 03 dan UAV 04." },
     { id: "readiness", label: inFlight ? "Misi aktif" : phase === "HELD" ? "Tahan terkonfirmasi" : "Precheck Start",
@@ -230,13 +136,15 @@ export function SwarmMissionPanel() {
       {actionButton("abort", ACTION_LABELS.abort, "is-danger")}
     </div>
 
+    <p className="swarm-config-hint">
+      {!mission.token && <span className="mavlink-status swarm-chip is-disarmed">Token belum diisi</span>}
+      <span>Alt default {mission.altitude} m · geofence {typeof state?.safety.center_lat === "number" ? `${state.safety.radius_m} m` : "belum diatur"}</span>
+      <Link href="/swarm-config">Swarm Config</Link>
+    </p>
+
     <details ref={advanced} className="swarm-disclosure swarm-advanced">
-      <summary>Pengaturan lanjutan</summary>
+      <summary>Antrean WP & log</summary>
       <div className="swarm-advanced-content">
-        <label className="operations-field"><span>Token operator</span><input type="password" autoComplete="off" value={mission.token} onChange={e => mission.setToken(e.target.value)} /></label>
-        <label className="operations-field"><span>Altitude default (m)</span><input type="number" min={state?.safety.min_alt_m ?? 1} max={state?.safety.max_alt_m ?? 500}
-          value={mission.altitude} disabled={!mission.canAdd} onChange={e => mission.setAltitude(Number(e.target.value))} /></label>
-        <GeofenceSettings />
         <details ref={queue} className="swarm-disclosure swarm-task-queue">
           <summary>Antrean WP ({draft.length})</summary>
           <ol className="swarm-mission-queue">
@@ -260,7 +168,7 @@ export function SwarmMissionPanel() {
             })}
           </ol>
           <div className="swarm-mission-actions">
-            <button type="button" className="operations-button is-secondary" disabled={locked || !draft.length} title={locked ? "Draft terkunci" : !draft.length ? "Draft masih kosong" : "Hapus seluruh draft"} onClick={() => mission.edit([])}>Kosongkan</button>
+            <button type="button" className="operations-button is-secondary" disabled={!mission.canClear} title={!mission.canClear ? (!draft.length ? "Draft masih kosong" : "Tidak bisa dikosongkan selama operasi misi / copter ARMED") : "Hapus seluruh waypoint"} onClick={() => { void mission.clearAll(); }}>Kosongkan</button>
             <button type="button" className="operations-button is-secondary" disabled={busy} title={busy ? "Proses misi berlangsung" : "Muat plan terakhir dari server"} onClick={mission.reload}>Muat plan</button>
           </div>
         </details>

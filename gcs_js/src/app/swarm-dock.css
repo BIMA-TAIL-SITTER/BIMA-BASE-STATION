@@ -1,0 +1,543 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   SWARM DOCK — SWARM button at the bottom centre of the map + pop-up
+   ═══════════════════════════════════════════════════════════════════════ */
+.kolom-peta-tengah { position: relative; }
+
+/* Centred in the visible map strip between the floating side columns. */
+.swarm-dock {
+  position: absolute;
+  bottom: 40px;
+  left: calc(max(230px, var(--left-column-width, 24%)) + 40px);
+  right: calc(var(--right-column-width, clamp(248px, 20vw, 330px)) + 40px);
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.swarm-dock > * { pointer-events: auto; }
+
+/* Solid orange action with white text; flat apart from a small shadow because it floats over the map. */
+.swarm-dock-toggle {
+  --swarm-orange: #ea580c;
+  --swarm-orange-pressed: #c2410c;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 22px;
+  color: #fff;
+  background: var(--swarm-orange);
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  font: 700 13px var(--font-display);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background var(--transition-fast), transform 120ms var(--ease-out-expo);
+}
+
+.swarm-dock-toggle:hover,
+.swarm-dock-toggle.is-open { background: var(--swarm-orange-pressed); }
+.swarm-dock-toggle:active { transform: translateY(1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .swarm-dock-toggle:active { transform: none; }
+}
+
+.swarm-dock-panel {
+  width: min(760px, 100%);
+  max-height: min(68vh, calc(100dvh - var(--header-h) - 120px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text-primary);
+  background: rgba(var(--bg-elevated-rgb), 0.97);
+  border: 1px solid var(--border-emphasis);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  animation: swarm-overlay-slide-in 220ms var(--ease-out-expo);
+}
+
+.swarm-dock-panel.is-compact { width: min(560px, 100%); }
+
+.swarm-dock-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 6px 6px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Segmented control: FW | Copter | CLI */
+.swarm-dock-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(72px, 1fr));
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.swarm-dock-tabs button {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--radius-md) - 2px);
+  font: 600 12px var(--font-display);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.swarm-dock-tabs button:hover { color: var(--text-primary); }
+.swarm-dock-tabs button.is-active { color: var(--text-primary); background: var(--bg-hover); box-shadow: var(--shadow-sm); }
+
+.swarm-dock-tab-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.swarm-dock-config { margin-left: auto; }
+.swarm-dock-config { color: var(--info); font-size: 11px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.swarm-dock-config:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.swarm-dock-close {
+  width: 30px;
+  height: 30px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.swarm-dock-close:hover { color: var(--text-primary); background: var(--bg-hover); }
+
+.swarm-dock-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-3); }
+.swarm-dock-panel.is-compact .swarm-dock-body { padding: var(--space-2) var(--space-3); }
+
+.swarm-dock-tabs button:focus-visible, .swarm-dock-toggle:focus-visible,
+.swarm-dock-close:focus-visible, .swarm-dock-config:focus-visible,
+.fw-swarm-panel :focus-visible, .swarm-config-workspace :focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+
+/* Copter tab: status cards side by side, mission controls full width. */
+.swarm-dock .swarm-overlay { border: 0; background: transparent; }
+.swarm-dock .swarm-overlay-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0;
+  animation: none;
+}
+
+.swarm-dock .swarm-overlay-body > .swarm-distance-widget,
+.swarm-dock .swarm-overlay-body > .swarm-mission-panel { grid-column: 1 / -1; }
+.swarm-dock .swarm-distance-widget { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+.swarm-dock .swarm-distance-readout { grid-template-columns: 1fr; gap: 2px; }
+.swarm-dock .swarm-distance-readout > :last-child { justify-self: start; text-align: left; }
+
+.swarm-config-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.swarm-config-hint a { color: var(--info); font-weight: 500; text-decoration: none; }
+.swarm-config-hint a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── CLI tab: FW → copter pipeline log ─── */
+.pipeline-cli { display: grid; gap: var(--space-2); min-width: 0; }
+
+.pipeline-cli-header { display: flex; align-items: center; gap: var(--space-2); font-size: 12px; }
+.pipeline-cli-header strong { color: var(--text-primary); font: 700 12px var(--font-data); letter-spacing: 0.04em; }
+.pipeline-cli-header span { color: var(--success); font: 500 11px var(--font-data); }
+.pipeline-cli-header span.is-offline { color: var(--danger); }
+.pipeline-cli-header .operations-button { margin-left: auto; min-height: 26px; font-size: 11px; }
+
+.pipeline-cli-screen {
+  height: min(46vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2);
+  background: var(--instrument-void);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  font: 11px/1.6 var(--font-data);
+}
+
+.pipeline-cli-line { display: grid; grid-template-columns: auto 6.5ch minmax(0, 1fr); gap: 8px; }
+.pipeline-cli-line time { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.pipeline-cli-text { color: var(--text-primary); overflow-wrap: anywhere; }
+.pipeline-cli-empty { margin: 0; color: var(--text-muted); }
+
+.pipeline-cli-tag { font-weight: 700; }
+.pipeline-cli-tag.is-fw { color: var(--info); }
+.pipeline-cli-tag.is-relay { color: #c4b5fd; }
+.pipeline-cli-tag.is-swarm { color: var(--warning); }
+.pipeline-cli-tag.is-copter { color: var(--success); }
+.pipeline-cli-tag.is-warn { color: var(--danger); }
+.pipeline-cli-tag.is-warn + .pipeline-cli-text { color: var(--danger); }
+.pipeline-cli-tag.is-info { color: var(--text-secondary); }
+
+/* ── Fixed-wing tab ─── */
+.fw-swarm-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.fw-swarm-panel p { margin: 0; }
+
+.fw-participants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+
+.fw-participant {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px;
+  color: var(--text-secondary);
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.fw-participant:not(.is-selected) { opacity: 0.6; }
+.fw-participant.is-selected { border-color: var(--agent-color); }
+.fw-participant:hover:not(:disabled) { opacity: 1; }
+.fw-participant small { color: var(--text-muted); font-size: 10px; }
+/* Name left, companion link right, mirroring the copter cards. */
+.fw-participant-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.fw-participant-name { display: inline-flex; align-items: center; gap: 8px; color: var(--text-primary); font-weight: 600; }
+
+.fw-area-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 10px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.fw-area-row > div:first-child { display: grid; gap: 2px; }
+.fw-area-row > div:first-child span { color: var(--text-secondary); font: 500 11px var(--font-data); }
+
+.fw-grid-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+
+.fw-route-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-2); }
+.fw-route {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-left-width: 3px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font: 500 11px var(--font-data);
+}
+
+.fw-route strong { color: var(--text-primary); font-family: var(--font-display); }
+
+.fw-warning-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 10px 8px 26px;
+  color: var(--warning);
+  background: var(--warning-bg);
+  border: 1px solid rgba(var(--warning-rgb), 0.3);
+  border-radius: var(--radius-md);
+  font-size: 11px;
+}
+
+.fw-drawing-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.fw-drawing-bar strong { margin-right: 6px; color: var(--text-primary); }
+.fw-swarm-panel .swarm-mission-error { padding: 0; }
+
+.fw-swarm-panel .operations-button.is-primary,
+.swarm-config-workspace .operations-button.is-primary,
+.fw-drawing-bar .operations-button.is-primary {
+  color: var(--text-inverse);
+  background: var(--info);
+  border-color: var(--info);
+}
+
+.fw-swarm-panel .operations-button.is-danger {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-color: rgba(var(--danger-rgb), .4);
+}
+
+.fw-swarm-panel .operations-button:disabled,
+.swarm-config-workspace .operations-button:disabled { opacity: .6; }
+
+.fw-area-vertex span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: #1e1b4b;
+  background: #c4b5fd;
+  border: 2px solid #1e1b4b;
+  border-radius: 6px;
+  font: 700 10px var(--font-data);
+  box-shadow: 0 1px 4px #0008;
+}
+
+.leaflet-container.is-fw-drawing { cursor: crosshair; }
+
+/* Fixed-wing target received by the base station, not yet a copter waypoint. */
+.fw-target-icon span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: #000;
+  background: #0690e0;
+  border: 0px solid var(--target-color);
+  border-radius: 12px;
+  font: 500 8px var(--font-display);
+  box-shadow: 0 0 0 2px rgba(14, 14, 14, 0.55), 0 1px 4px #0008;
+}
+
+.fw-target-icon.is-rejected span {
+  color: var(--danger);
+  border-color: var(--danger);
+  border-style: dashed;
+  opacity: 0.8;
+}
+
+/* Grid waypoint with its mission sequence number (shown from zoom 18). */
+.fw-wp-icon span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: #0e0e0e;
+  background: var(--wp-color);
+  border: 1.5px solid #0e0e0e;
+  border-radius: 50%;
+  font: 700 9px var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SWARM CONFIG PAGE
+   ═══════════════════════════════════════════════════════════════════════ */
+.swarm-config-workspace { width: 100%; display: grid; gap: var(--space-3); }
+.swarm-config-workspace .operations-page-header { width: 100%; }
+
+/* Copter on the left, fixed wing on the right; each column stacks its own sections. */
+.swarm-config-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+.swarm-config-column { display: grid; gap: var(--space-2); min-width: 0; }
+
+.swarm-config-column-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 2px;
+}
+
+.swarm-config-column-head h2 { color: var(--text-primary); font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.swarm-config-column-head span { color: var(--text-muted); font-size: 12px; }
+.swarm-config-column-head .operations-button { margin-left: auto; min-height: 28px; font-size: 11px; }
+.swarm-config-section .operations-section-heading small { color: var(--text-muted); font-size: 11px; }
+.swarm-config-body { display: grid; gap: var(--space-2); padding: var(--space-3); }
+.swarm-config-body > p { margin: 0; }
+.swarm-config-body .swarm-mission-error { padding: 0; }
+
+/* Map takes the full section width; centre and radius sit in one row under it. */
+.swarm-config-geofence { grid-template-columns: minmax(0, 1fr); }
+.swarm-config-geofence .swarm-mission-actions { grid-column: 1 / -1; padding: 0; }
+.swarm-config-map { display: grid; gap: 6px; }
+.swarm-config-map small { color: var(--text-muted); font-size: 11px; }
+
+.geofence-picker-map {
+  height: clamp(360px, 46vh, 520px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-base);
+  cursor: crosshair;
+}
+
+/* Fixed column counts so every row lines up; columns are container-sized, so they
+   fall back to two when the page drops to one column on narrow screens. */
+.swarm-config-column { container-type: inline-size; }
+.swarm-config-fields { display: grid; gap: var(--space-2) var(--space-3); align-items: end; }
+.swarm-config-fields.is-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.swarm-config-fields.is-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.swarm-config-fields.is-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.swarm-config-span-2 { grid-column: span 2; }
+
+@container (max-width: 620px) {
+  .swarm-config-fields.is-cols-4,
+  .swarm-config-fields.is-cols-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.swarm-config-subheading {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Number field: one-line label, unit inside the box on the right. */
+.operations-field > .number-field-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.operations-field > .number-field-box { position: relative; display: block; min-height: 0; }
+.number-field-box.has-unit input { padding-right: 46px; }
+
+.number-field-unit {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font: 500 11px var(--font-data);
+  pointer-events: none;
+}
+
+.number-field-box input:disabled,
+.number-field-box input:disabled + .number-field-unit { opacity: 0.45; }
+
+/* Read-only result and the takeoff switch share the input box's size and frame. */
+.swarm-config-readout,
+.operations-field > .swarm-config-toggle {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--space-2);
+  color: var(--text-primary);
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  font: 500 13px var(--font-data);
+  letter-spacing: 0;
+}
+
+.swarm-config-readout { background: transparent; border-style: dashed; }
+.operations-field > .swarm-config-toggle { cursor: pointer; }
+/* Undo the text-input sizing that .operations-field input gives every input. */
+.operations-field .swarm-config-toggle input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  accent-color: var(--info);
+  cursor: pointer;
+}
+
+/* Calculator row sits on a tone step so it reads as a helper, not a setting. */
+.swarm-config-calc {
+  padding: var(--space-2);
+  background: var(--bg-base);
+  border-radius: var(--radius-md);
+}
+
+.swarm-config-calc .operations-button { width: 100%; min-height: 34px; }
+
+.swarm-config-feedback {
+  margin: 0;
+  color: var(--warning);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.swarm-config-feedback.is-error { color: var(--danger); }
+
+.swarm-config-workspace .operations-button.is-danger {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-color: rgba(var(--danger-rgb), .4);
+}
+
+.swarm-config-notes {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+
+.swarm-config-workspace .operations-field input[aria-invalid="true"],
+.fw-swarm-panel .operations-field input[aria-invalid="true"] { border-color: var(--danger); }
+
+.swarm-geofence-sync { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+.swarm-geofence-json {
+  max-height: 180px;
+  margin: 0;
+  padding: var(--space-2);
+  overflow: auto;
+  color: var(--text-secondary);
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  font: 11px/1.5 var(--font-data);
+  white-space: pre;
+}
+
+@media (max-width: 1100px) {
+  .swarm-config-columns { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .swarm-dock { left: 16px; right: 16px; bottom: 44px; }
+  .swarm-dock .swarm-overlay-body, .fw-participants { grid-template-columns: minmax(0, 1fr); }
+  .swarm-dock .swarm-distance-widget { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fw-grid-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swarm-dock-panel { animation: none; }
+}
+
+.swarm-config-body code { font-family: var(--font-data); color: var(--text-primary); }

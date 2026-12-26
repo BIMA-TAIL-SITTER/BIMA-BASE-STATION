@@ -5,11 +5,12 @@ import secrets
 from fastapi import APIRouter, Depends, Header, HTTPException, WebSocket, WebSocketDisconnect
 
 from app.config.settings import settings
-from app.schemas.waypoint_dispatch import AppendWaypoints, DispatchAction, DispatchPlan, GeofenceUpdate
+from app.schemas.waypoint_dispatch import AppendWaypoints, DispatchAction, DispatchPlan, GeofenceUpdate, SafetyLimitsUpdate
 from app.services.mission.waypoint_scheduler import MissionConflict
 
 router = APIRouter(tags=["swarm-dispatch"])
 scheduler_instance = None
+pipeline_log_instance = None
 
 
 def require_scheduler():
@@ -30,6 +31,14 @@ async def state():
     return require_scheduler().snapshot()
 
 
+@router.get("/api/swarm/pipeline-log")
+async def pipeline_log(after: int = 0):
+    """Fixed-wing -> copter log lines newer than seq `after` (read-only, for the swarm panel CLI)."""
+    if pipeline_log_instance is None:
+        raise HTTPException(503, "Pipeline log not initialized")
+    return pipeline_log_instance.since(after)
+
+
 @router.post("/api/swarm/missions", dependencies=[Depends(operator)])
 async def save_mission(plan: DispatchPlan):
     try:
@@ -40,10 +49,31 @@ async def save_mission(plan: DispatchPlan):
         raise HTTPException(422, str(exc)) from exc
 
 
+@router.delete("/api/swarm/missions", dependencies=[Depends(operator)])
+async def clear_mission():
+    try:
+        return await require_scheduler().clear_plan()
+    except MissionConflict as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
 @router.put("/api/swarm/geofence", dependencies=[Depends(operator)])
 async def update_geofence(request: GeofenceUpdate):
     try:
-        return await require_scheduler().update_geofence(request.center_lat, request.center_lon, request.radius_m)
+        return await require_scheduler().update_geofence(
+            request.center_lat, request.center_lon, request.radius_m, clear_plan=request.clear_plan)
+    except MissionConflict as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.put("/api/swarm/safety", dependencies=[Depends(operator)])
+async def update_safety(request: SafetyLimitsUpdate):
+    limits = request.model_dump(exclude_none=True, exclude={"apf"})
+    apf = request.apf.model_dump(exclude_none=True) if request.apf else None
+    try:
+        return await require_scheduler().update_limits(limits, apf)
     except MissionConflict as exc:
         raise HTTPException(409, str(exc)) from exc
     except ValueError as exc:

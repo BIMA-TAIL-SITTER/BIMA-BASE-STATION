@@ -17,10 +17,11 @@ import {
   UAV_IDS,
 } from "@/config/agents";
 import { getColoredIcon } from "@/lib/coloredSvgIcon";
-import { AttitudeIndicator } from "@/components/telemetry/AttitudeIndicator";
 import { useGCSStore } from "@/hooks/useGCSStore";
 import type { MavlinkStatus, UAVId, UAVRecord } from "@/types/telemetry";
 import { SwarmWaypointLayer } from "./SwarmWaypointLayer";
+import { FixedWingSurveyLayer } from "./FixedWingSurveyLayer";
+import { FwTargetLayer } from "./FwTargetLayer";
 import { useSwarmMission } from "@/components/swarm/SwarmMissionContext";
 
 export interface UAVMapTelemetry {
@@ -197,6 +198,8 @@ export default function PetaOfflineUav({
           attribution="Peta Offline MBTiles GCS"
         />
         <SwarmWaypointLayer />
+        <FixedWingSurveyLayer />
+        <FwTargetLayer />
 
         {UAV_AGENTS.map((agent) => {
           const mission = missions[agent.id] ?? [];
@@ -289,15 +292,6 @@ export default function PetaOfflineUav({
           <span>SAT: {formatSatellites(vehicles[1].satellites)}</span>
           <span>HDOP: {formatHdop(vehicles[1].hdop)}</span>
         </div>
-        <div style={{ transform: "scale(0.6)", transformOrigin: "top left" }}>
-          <AttitudeIndicator
-            roll={vehicles[1].roll ?? 0}
-            pitch={vehicles[1].pitch ?? 0}
-            heading={vehicles[1].heading}
-            altitude={vehicles[1].altitude}
-            panelId={1}
-          />
-        </div>
       </div>
 
       {/* Bottom-left overlay: UAV 02 */}
@@ -308,15 +302,6 @@ export default function PetaOfflineUav({
           "--agent-color-rgb": UAV_AGENT_BY_ID[2].colorRgb,
         } as React.CSSProperties}
       >
-        <div style={{ transform: "scale(0.6)", transformOrigin: "bottom left" }}>
-          <AttitudeIndicator
-            roll={vehicles[2].roll ?? 0}
-            pitch={vehicles[2].pitch ?? 0}
-            heading={vehicles[2].heading}
-            altitude={vehicles[2].altitude}
-            panelId={2}
-          />
-        </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
           <strong>UAV 02 GPS DATA</strong>
           <span>SAT: {formatSatellites(vehicles[2].satellites)}</span>
@@ -337,15 +322,6 @@ export default function PetaOfflineUav({
           <span>SAT: {formatSatellites(vehicles[3].satellites)}</span>
           <span>HDOP: {formatHdop(vehicles[3].hdop)}</span>
         </div>
-        <div style={{ transform: "scale(0.6)", transformOrigin: "top right" }}>
-          <AttitudeIndicator
-            roll={vehicles[3].roll ?? 0}
-            pitch={vehicles[3].pitch ?? 0}
-            heading={vehicles[3].heading}
-            altitude={vehicles[3].altitude}
-            panelId={3}
-          />
-        </div>
       </div>
 
       {/* Bottom-right overlay: UAV 04 */}
@@ -356,15 +332,6 @@ export default function PetaOfflineUav({
           "--agent-color-rgb": UAV_AGENT_BY_ID[4].colorRgb,
         } as React.CSSProperties}
       >
-        <div style={{ transform: "scale(0.6)", transformOrigin: "bottom right" }}>
-          <AttitudeIndicator
-            roll={vehicles[4].roll ?? 0}
-            pitch={vehicles[4].pitch ?? 0}
-            heading={vehicles[4].heading}
-            altitude={vehicles[4].altitude}
-            panelId={4}
-          />
-        </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "4px", alignItems: "flex-end", textAlign: "right" }}>
           <strong>UAV 04 GPS DATA</strong>
           <span>SAT: {formatSatellites(vehicles[4].satellites)}</span>

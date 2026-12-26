@@ -17,8 +17,10 @@ import io
 import json
 import logging
 import os
+import re
 import time
 import uuid
+import zipfile
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,7 +30,16 @@ logger = logging.getLogger(__name__)
 
 LOGGING_DIR = Path("data/logging")
 SESSIONS_FILE = LOGGING_DIR / "sessions.json"
-SAMPLE_INTERVAL_S = 1.0  # capture rate
+SAMPLE_INTERVAL_S = 0.1  # capture rate (10 Hz)
+
+# Companion STATE fields that explain why a UAV holds, faults or yields.
+SWARM_DRONE_FIELDS = (
+    "connected", "link_age_s", "phase", "error", "armed", "mode",
+    "lat", "lon", "alt_m", "alt_msl_m", "vx", "vy", "vz", "heading_deg",
+    "battery_pct", "gps_fix", "satellites", "sensors_ok", "system_status",
+    "heartbeat_age_s", "position_age_s", "gps_age_s", "health_age_s",
+    "mission_id", "version", "plan_hash", "safety_hash", "distance_to_target_m",
+)
 
 
 class LoggingSession:
@@ -69,11 +80,13 @@ class DataLoggingService:
     Singleton-style service injected into the FastAPI app.
 
     Call ``start_session`` / ``stop_session`` to control recording.
-    The service polls ``telemetry_source.get_latest()`` every second.
+    The service polls ``telemetry_source.get_latest()`` every ``SAMPLE_INTERVAL_S``.
     """
 
     def __init__(self) -> None:
         self._telemetry_source: Any = None  # set by main.py
+        self._swarm_source: Any = None  # WaypointScheduler, set by main.py
+        self._last_swarm_event_id: Optional[int] = None
         self._active_session: Optional[LoggingSession] = None
         self._task: Optional[asyncio.Task] = None
         self._file: Optional[io.TextIOWrapper] = None
@@ -84,6 +97,9 @@ class DataLoggingService:
 
     def set_telemetry_source(self, source: Any) -> None:
         self._telemetry_source = source
+
+    def set_swarm_source(self, source: Any) -> None:
+        self._swarm_source = source
 
     # ─── Session lifecycle ───────────────────────────────────────
 
@@ -102,6 +118,8 @@ class DataLoggingService:
         session = LoggingSession(session_id, filename, start_dt)
         self._active_session = session
         self._start_monotonic = time.monotonic()
+        # Only events raised during this session belong in its log.
+        self._last_swarm_event_id = self._latest_swarm_event_id()
 
         filepath = LOGGING_DIR / filename
         self._file = open(filepath, "w", encoding="utf-8")
@@ -201,35 +219,89 @@ class DataLoggingService:
         logger.info("Deleted logging session: %s", session_id)
         return True
 
-    def export_csv(self, session_id: str) -> Optional[str]:
-        """Return CSV string for the given session, or None if not found."""
-        data = self.get_session_data(session_id)
-        if data is None or len(data) == 0:
+    def export_zip(self, session_id: str) -> Optional[bytes]:
+        """Return a ZIP of telemetry.csv, swarm.csv and events.csv, or None if not found.
+
+        Rows are streamed from the JSONL file twice (columns, then data) so a
+        long session is never held in memory as a whole.
+        """
+        if not re.fullmatch(r"[0-9a-f]{12}", session_id):
+            return None
+        filepath = LOGGING_DIR / f"{session_id}.jsonl"
+        if not filepath.exists():
             return None
 
-        # Collect all unique keys across all rows
-        all_keys: list[str] = []
-        seen: set[str] = set()
-        for row in data:
-            for key in row.keys():
-                if key not in seen:
-                    all_keys.append(key)
-                    seen.add(key)
+        telemetry_keys: Dict[str, None] = {}
+        swarm_keys: Dict[str, None] = {"log_timestamp": None, "log_index": None}
+        event_keys: Dict[str, None] = {"log_timestamp": None, "log_index": None}
+        rows = 0
+        for row in self._iter_rows(filepath):
+            rows += 1
+            for key in row:
+                if key == "swarm_events":
+                    for event in row[key]:
+                        event_keys.update(dict.fromkeys(event))
+                elif key.startswith("swarm_"):
+                    swarm_keys[key] = None
+                else:
+                    telemetry_keys[key] = None
+        if rows == 0:
+            return None
 
-        output = io.StringIO()
-        writer = csv.DictWriter(output, fieldnames=all_keys, extrasaction="ignore")
-        writer.writeheader()
-        for row in data:
-            writer.writerow(row)
-        return output.getvalue()
+        def telemetry_rows():
+            yield from self._iter_rows(filepath)
+
+        def swarm_rows():
+            for row in self._iter_rows(filepath):
+                if any(key.startswith("swarm_") for key in row):
+                    yield row
+
+        def event_rows():
+            for row in self._iter_rows(filepath):
+                for event in row.get("swarm_events") or []:
+                    yield dict(event, log_timestamp=row.get("log_timestamp"), log_index=row.get("log_index"))
+
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            # ZipFile allows only one entry open for writing at a time.
+            for name, keys, source in (("telemetry.csv", telemetry_keys, telemetry_rows),
+                                       ("swarm.csv", swarm_keys, swarm_rows),
+                                       ("events.csv", event_keys, event_rows)):
+                with archive.open(name, "w") as raw:
+                    text = io.TextIOWrapper(raw, encoding="utf-8", newline="")
+                    writer = csv.DictWriter(text, fieldnames=list(keys), extrasaction="ignore")
+                    writer.writeheader()
+                    writer.writerows(source())
+                    text.flush()
+                    text.detach()
+        return buffer.getvalue()
+
+    @staticmethod
+    def _iter_rows(filepath: Path):
+        with open(filepath, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    try:
+                        yield json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
 
     # ─── Internal ────────────────────────────────────────────────
 
     async def _capture_loop(self) -> None:
         """Periodically sample telemetry and write to JSONL."""
+        # Sleep to a fixed schedule so sample time does not stretch the period.
+        next_tick = time.monotonic()
         while True:
             try:
-                await asyncio.sleep(SAMPLE_INTERVAL_S)
+                next_tick += SAMPLE_INTERVAL_S
+                delay = next_tick - time.monotonic()
+                if delay < 0:
+                    # Fell behind (slow disk, busy loop): skip ahead instead of bursting.
+                    next_tick = time.monotonic()
+                    delay = 0.0
+                await asyncio.sleep(delay)
                 if self._telemetry_source is None or self._file is None:
                     continue
 
@@ -256,6 +328,12 @@ class DataLoggingService:
                 else:
                     record["data"] = str(latest)
 
+                try:
+                    record.update(self._swarm_fields())
+                except Exception as exc:
+                    # Telemetry must still be logged if the swarm snapshot fails.
+                    record["swarm_log_error"] = str(exc)
+
                 line = json.dumps(record, default=str)
                 self._file.write(line + "\n")
                 self._file.flush()
@@ -267,6 +345,78 @@ class DataLoggingService:
                 raise
             except Exception as exc:
                 logger.error("Logging capture error: %s", exc)
+
+    def _latest_swarm_event_id(self) -> Optional[int]:
+        if self._swarm_source is None:
+            return None
+        try:
+            events = self._swarm_source.store.events()
+        except Exception:
+            return None
+        return max((e["id"] for e in events), default=None)
+
+    def _swarm_fields(self) -> Dict[str, Any]:
+        """Flatten dispatcher and companion state into ``swarm_*`` columns."""
+        if self._swarm_source is None:
+            return {}
+        snap = self._swarm_source.snapshot()
+        plan = snap.get("plan") or {}
+        tasks = snap.get("tasks") or []
+        record: Dict[str, Any] = {
+            "swarm_phase": snap.get("phase"),
+            "swarm_error": snap.get("error") or None,
+            "swarm_mission_id": plan.get("mission_id"),
+            "swarm_version": plan.get("version"),
+            "swarm_flight_started": bool(snap.get("flight_started")),
+            "swarm_ready_to_start": snap.get("ready_to_start"),
+            "swarm_replanning": snap.get("replanning"),
+            "swarm_blockers": "; ".join(snap.get("blockers") or []) or None,
+        }
+        counts: Dict[str, int] = {}
+        for task in tasks:
+            counts[task["status"]] = counts.get(task["status"], 0) + 1
+        for status, count in sorted(counts.items()):
+            record[f"swarm_tasks_{status.lower()}"] = count
+
+        drones = {d["drone_id"]: d for d in snap.get("drones") or []}
+        for slot, drone in drones.items():
+            prefix = f"swarm_uav{slot}"
+            for field in SWARM_DRONE_FIELDS:
+                record[f"{prefix}_{field}"] = drone.get(field)
+            task = drone.get("task") or {}
+            target = task.get("target") or {}
+            record[f"{prefix}_task_id"] = task.get("task_id")
+            record[f"{prefix}_task_status"] = task.get("status")
+            record[f"{prefix}_target_lat"] = target.get("lat")
+            record[f"{prefix}_target_lon"] = target.get("lon")
+            record[f"{prefix}_target_alt_m"] = target.get("alt_m")
+            apf = drone.get("apf") or {}
+            record[f"{prefix}_apf_active"] = apf.get("active")
+            record[f"{prefix}_apf_role"] = apf.get("role")
+            for key in ("d_ij", "d_cpa", "t_cpa", "offset_m"):
+                record[f"{prefix}_apf_{key}"] = apf.get(key)
+
+        record["swarm_separation_m"] = self._separation_m(*drones.values()) if len(drones) == 2 else None
+
+        events = [e for e in snap.get("events") or []
+                  if self._last_swarm_event_id is None or e["id"] > self._last_swarm_event_id]
+        if events:
+            self._last_swarm_event_id = max(e["id"] for e in events)
+            record["swarm_events"] = sorted(events, key=lambda e: e["id"])
+        return record
+
+    @staticmethod
+    def _separation_m(a: dict, b: dict) -> Optional[float]:
+        """3D distance on MSL altitude, the same measure the companions enforce."""
+        if not (a.get("connected") and b.get("connected")):
+            return None
+        try:
+            from mission_scripts.swarm_protocol import distance_m
+            horizontal = distance_m(a["lat"], a["lon"], b["lat"], b["lon"])
+            vertical = (a.get("alt_msl_m") or 0) - (b.get("alt_msl_m") or 0)
+        except (KeyError, TypeError, ValueError):
+            return None
+        return round((horizontal ** 2 + vertical ** 2) ** 0.5, 2)
 
     def _load_manifest(self) -> List[dict]:
         if not SESSIONS_FILE.exists():
